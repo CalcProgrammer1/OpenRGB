@@ -222,6 +222,7 @@
 #define ASUS_ROG_STRIX_RTX2060S_A8G_GAMING_86FD                 0x86FD
 #define ASUS_ROG_STRIX_RTX2070_A8G_GAMING                       0x8671
 #define ASUS_ROG_STRIX_RTX2070_O8G_GAMING                       0x8670
+#define ASUS_ROG_STRIX_RTX2070_8G_GAMING                        0x8796
 #define ASUS_ROG_STRIX_RTX2070S_A8G_GAMING                      0x8728
 #define ASUS_ROG_STRIX_RTX2070S_O8G_GAMING_8729                 0x8729
 #define ASUS_ROG_STRIX_RTX2070S_A8G_GAMING_8706                 0x8706
