@@ -855,6 +855,23 @@ static const aura_core_laptop_device g614jz_device =
 };
 
 /*-------------------------------------------------------------*\
+|  ASUS ROG Strix G16 G614PM                                    |
+|  Uses G614JZ keyboard and lightbar layouts                    |
+\*-------------------------------------------------------------*/
+static const aura_core_laptop_device g614pm_device =
+{
+    "G614PM",
+    {
+        &g614jz_keyboard_zone,
+        &g614jz_lightbar_zone,
+        nullptr,
+        nullptr,
+        nullptr,
+        nullptr
+    }
+};
+
+/*-------------------------------------------------------------*\
 |  ASUS ROG Strix SCAR G713RW                                   |
 |                                                               |
 |  Zone "Keyboard"                                              |
@@ -1033,6 +1050,7 @@ const aura_core_laptop_device* aura_core_laptop_device_list_data[] =
     &g533zm_device,
     &g533zw_device,
     &g614jz_device,
+    &g614pm_device,
     &g713rw_device,
     &g733qr_device,
     &g733pz_device,
