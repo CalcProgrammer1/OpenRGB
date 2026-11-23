@@ -276,6 +276,7 @@
 #define RAZER_MOUSE_BUNGEE_V3_CHROMA_PID                0x0F1D
 #define RAZER_MOUSE_DOCK_CHROMA_PID                     0x007E
 #define RAZER_MOUSE_DOCK_PRO_PID                        0x00A4
+#define RAZER_MOUSE_DOCK_V2_PRO_PID                     0x00F1
 #define RAZER_NOMMO_CHROMA_PID                          0x0517
 #define RAZER_NOMMO_PRO_PID                             0x0518
 #define RAZER_O11_DYNAMIC_PID                           0x0F13

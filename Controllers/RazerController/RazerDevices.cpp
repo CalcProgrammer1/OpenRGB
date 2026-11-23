@@ -9452,6 +9452,35 @@ static const razer_zone mouse_dock_pro_base_zone =
     9
 };
 
+static const razer_zone mouse_dock_v2_pro_base_zone =
+{
+    "Base",
+    ZONE_TYPE_LINEAR,
+    1,
+    8
+};
+
+static const razer_device mouse_dock_v2_pro_device =
+{
+    "Razer Mouse Dock V2 Pro",
+    RAZER_MOUSE_DOCK_V2_PRO_PID,
+    DEVICE_TYPE_LIGHT,
+    RAZER_MATRIX_TYPE_EXTENDED,
+    0xFF,
+    RAZER_LED_ID_ZERO,
+    1,
+    8,
+    {
+        &mouse_dock_v2_pro_base_zone,
+        NULL,
+        NULL,
+        NULL,
+        NULL,
+        NULL
+    },
+    NULL
+};
+
 static const razer_device mouse_dock_pro_device =
 {
     "Razer Mouse Dock Pro",
@@ -10049,6 +10078,7 @@ const razer_device* razer_device_list[] =
     &mug_holder_device,
     &mouse_dock_chroma_device,
     &mouse_dock_pro_device,
+    &mouse_dock_v2_pro_device,
     &nommo_chroma_device,
     &nommo_pro_device,
     &o11_dynamic_device,
