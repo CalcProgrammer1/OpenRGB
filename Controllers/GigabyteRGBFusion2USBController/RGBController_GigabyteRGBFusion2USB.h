@@ -53,11 +53,6 @@ private:
     uint8_t                     gen2_enabled_headers = 0;
     bool                        entire_device_effect_active = false;
     bool                        persist_lighting_on_exit    = false;
-    /*---------------------------------------------------------*\
-    | The intial value of device_index should point to the      |
-    |   layout for the generic_device                           |
-    \*---------------------------------------------------------*/
-    uint32_t                    device_index    = 0;
     uint16_t                    product_id      = 0;
     uint32_t                    effects_mask    = 0;
     void                        Init_Controller();

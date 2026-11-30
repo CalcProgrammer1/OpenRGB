@@ -126,9 +126,12 @@ typedef struct
     std::string         name;
 }   gb_fusion2_device;
 
-/*---------------------------------------------------------------------*\
-| These constant values are defined in GigabyteFusion2USB_Devices.cpp   |
-\*---------------------------------------------------------------------*/
-extern const unsigned int GB_FUSION2_DEVICE_COUNT;
-extern const gb_fusion2_device** gb_fusion2_device_list;
+typedef struct
+{
+    const gb_fusion2_device* const* devices;
+    unsigned int count;
+}   gb_fusion2_device_list;
+
+gb_fusion2_device_list GetFusion2DeviceList(uint16_t product_id);
+const gb_fusion2_device* GetFusion2GenericDevice(uint16_t product_id, uint8_t device_num);
 

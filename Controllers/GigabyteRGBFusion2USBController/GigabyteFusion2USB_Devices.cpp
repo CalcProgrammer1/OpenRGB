@@ -11,6 +11,7 @@
 |   SPDX-License-Identifier: GPL-2.0-only                   |
 \*---------------------------------------------------------*/
 
+#include <iterator>
 #include "GigabyteRGBFusion2USBController.h"
 
 /*-------------------------------------------------------------------------*\
@@ -134,7 +135,7 @@ static const gb_fusion2_zone common_led1_zone =
     LED1,
     1,
     1,
-    "Name for Led 1"
+    "Name for LED 1"
 };
 
 static const gb_fusion2_zone common_led2_zone =
@@ -142,7 +143,7 @@ static const gb_fusion2_zone common_led2_zone =
     LED2,
     1,
     1,
-    "Name for Led 2"
+    "Name for LED 2"
 };
 
 static const gb_fusion2_zone common_led3_zone =
@@ -150,7 +151,7 @@ static const gb_fusion2_zone common_led3_zone =
     LED3,
     1,
     1,
-    "Name for Led 3"
+    "Name for LED 3"
 };
 
 static const gb_fusion2_zone common_led4_zone =
@@ -158,7 +159,7 @@ static const gb_fusion2_zone common_led4_zone =
     LED4,
     1,
     1,
-    "Name for Led 4"
+    "Name for LED 4"
 };
 
 static const gb_fusion2_zone common_led5_zone =
@@ -166,7 +167,7 @@ static const gb_fusion2_zone common_led5_zone =
     LED5,
     1,
     1,
-    "Name for Led 5"
+    "Name for LED 5"
 };
 
 static const gb_fusion2_zone common_led6_zone =
@@ -174,7 +175,7 @@ static const gb_fusion2_zone common_led6_zone =
     LED6,
     1,
     1,
-    "Name for Led 6"
+    "Name for LED 6"
 };
 
 static const gb_fusion2_zone common_led7_zone =
@@ -182,7 +183,7 @@ static const gb_fusion2_zone common_led7_zone =
     LED7,
     1,
     1,
-    "Name for Led 7"
+    "Name for LED 7"
 };
 
 static const gb_fusion2_zone common_led8_zone =
@@ -190,7 +191,7 @@ static const gb_fusion2_zone common_led8_zone =
     LED8,
     1,
     1,
-    "Name for Led 8"
+    "Name for LED 8"
 };
 
 static const gb_fusion2_zone common_led9_zone =
@@ -198,7 +199,7 @@ static const gb_fusion2_zone common_led9_zone =
     LED9,
     1,
     1,
-    "Name for Led 9"
+    "Name for LED 9"
 };
 
 static const gb_fusion2_zone common_led10_zone =
@@ -206,7 +207,7 @@ static const gb_fusion2_zone common_led10_zone =
     LED10,
     1,
     1,
-    "Name for Led 10"
+    "Name for LED 10"
 };
 
 static const gb_fusion2_zone common_led11_zone =
@@ -214,7 +215,7 @@ static const gb_fusion2_zone common_led11_zone =
     LED11,
     1,
     1,
-    "Name for Led 11"
+    "Name for LED 11"
 };
 
 static const gb_fusion2_zone common_amp_up_logo_4_zone =
@@ -231,6 +232,14 @@ static const gb_fusion2_zone common_aor_logo_3_zone =
     1,
     1,
     "Aorus Logo"
+};
+
+static const gb_fusion2_zone common_brs_1_zone =
+{
+    LED1,
+    1,
+    1,
+    "Board Accent (Right Side)"
 };
 
 static const gb_fusion2_zone common_brs_3_zone =
@@ -604,8 +613,8 @@ static const gb_fusion2_zone common_wifi_ant_9_zone =
 static const gb_fusion2_zone common_wifi_ant_11_zone =
 {
     LED11,
-    1,
-    1,
+    2,
+    2,
     "WIFI Antenna"
 };
 
@@ -634,7 +643,7 @@ static const gb_fusion2_zone common_xtrm_logo_3_zone =
 |                                                               |
 |    Zone "D_LED1"                  : Linear                    |
 |    Zone "D_LED2"                  : Linear                    |
-|    Zone "Name for Led 1"          : Single                    |
+|    Zone "Name for LED 1"          : Single                    |
 |    Zone "Name for LED 2"          : Single                    |
 |    Zone "Name for LED 3"          : Single                    |
 |    Zone "Name for LED 4"          : Single                    |
@@ -668,7 +677,7 @@ static const gb_fusion2_device generic_it8297_device =
 /*-------------------------------------------------------------*\
 |  Generic    048D:8297/048D:5702   MCU1                        |
 |                                                               |
-|    Zone "Name for Led 1"          : Single                    |
+|    Zone "Name for LED 1"          : Single                    |
 |    Zone "Name for LED 2"          : Single                    |
 |    Zone "Name for LED 3"          : Single                    |
 |    Zone "Name for LED 4"          : Single                    |
@@ -739,7 +748,7 @@ static const gb_fusion2_device generic_it8950_device =
 |    Zone "ARGB_V2_2"               : Linear                    |
 |    Zone "ARGB_V2_3"               : Linear                    |
 |    Zone "ARGB_V2_4"               : Linear                    |
-|    Zone "Name for Led 1"          : Single                    |
+|    Zone "Name for LED 1"          : Single                    |
 |    Zone "Name for LED 2"          : Single                    |
 |    Zone "Name for LED 3"          : Single                    |
 |    Zone "Name for LED 4"          : Single                    |
@@ -775,11 +784,7 @@ static const gb_fusion2_device generic_it5711_device =
 /*-------------------------------------------------------------*\
 |  Generic    048D:5711                                         |
 |                                                               |
-|    Zone "ARGB_V2_1"               : Linear                    |
-|    Zone "ARGB_V2_2"               : Linear                    |
-|    Zone "ARGB_V2_3"               : Linear                    |
-|    Zone "ARGB_V2_4"               : Linear                    |
-|    Zone "Name for Led 1"          : Single                    |
+|    Zone "Name for LED 1"          : Single                    |
 |    Zone "Name for LED 2"          : Single                    |
 |    Zone "Name for LED 3"          : Single                    |
 |    Zone "Name for LED 4"          : Single                    |
@@ -865,6 +870,14 @@ static const gb_fusion2_device h810m_gmg_wifi6_device =
     0x1810004D,
     0,
     "H810M GAMING WIFI6",
+};
+
+static const gb_fusion2_device h810m_gmg_wifi6_gen5_device =
+{
+    &it8950_1_device,
+    0x1810004D,
+    0,
+    "H810M GAMING WIFI6 GEN5",
 };
 
 static const gb_fusion2_device h810m_h_device =
@@ -1004,10 +1017,70 @@ static const gb_fusion2_device h810m_d2hx_si_gen5_device =
 |  Layout  1    048D:8297                                       |
 |                                                               |
 |    Zone "D_LED1/D_LED2"                            : Linear   |
-|    Zone "LED_CPU"                                  : Single   |
 |    Zone "LED_C"                                    : Single   |
 \*-------------------------------------------------------------*/
 static gb_fusion2_layout it8297_1_device =
+{
+    &common_dled1_dled2_zone,
+    &common_led_c_5_zone,
+    nullptr,
+    nullptr,
+    nullptr,
+    nullptr,
+    nullptr,
+    nullptr,
+    nullptr,
+    nullptr,
+    nullptr,
+    nullptr,
+};
+
+static const gb_fusion2_device b365_ds3h_wifi_device =
+{
+    &it8297_1_device,
+    0x1810005F,
+    0,
+    "B365M DS3H WIFI",
+};
+
+/*-------------------------------------------------------------*\
+|  Layout  2    048D:8297                                       |
+|                                                               |
+|    Zone "D_LED1/D_LED2"                            : Linear   |
+|    Zone "LED_C1/LED_C2"                            : Single   |
+\*-------------------------------------------------------------*/
+static gb_fusion2_layout it8297_2_device =
+{
+    &common_dled1_dled2_zone,
+    &common_led_c1_c2_5_zone,
+    nullptr,
+    nullptr,
+    nullptr,
+    nullptr,
+    nullptr,
+    nullptr,
+    nullptr,
+    nullptr,
+    nullptr,
+    nullptr,
+};
+
+static const gb_fusion2_device c621_aor_xtrm_device =
+{
+    &it8297_2_device,
+    0x1210005F,
+    0,
+    "C621 AORUS XTREME",
+};
+
+/*-------------------------------------------------------------*\
+|  Layout  3    048D:8297                                       |
+|                                                               |
+|    Zone "D_LED1/D_LED2"                            : Linear   |
+|    Zone "LED_CPU"                                  : Single   |
+|    Zone "LED_C"                                    : Single   |
+\*-------------------------------------------------------------*/
+static gb_fusion2_layout it8297_3_device =
 {
     &common_dled1_dled2_zone,
     &common_led_cpu_2_zone,
@@ -1025,7 +1098,7 @@ static gb_fusion2_layout it8297_1_device =
 
 static const gb_fusion2_device b450_gmg_x_device =
 {
-    &it8297_1_device,
+    &it8297_3_device,
     0x1110005F,
     0,
     "B450 GAMING X",
@@ -1033,21 +1106,21 @@ static const gb_fusion2_device b450_gmg_x_device =
 
 static const gb_fusion2_device b450m_ds3h_wifi_8297_device =
 {
-    &it8297_1_device,
+    &it8297_3_device,
     0x1010005F,
     0,
-    "B450M DS3H WIFI",
+    "B450M DS3H WIFI-CF",
 };
 
 /*-------------------------------------------------------------*\
-|  Layout  2    048D:8297                                       |
+|  Layout  4    048D:8297                                       |
 |                                                               |
 |    Zone "D_LED1"                                   : Linear   |
 |    Zone "D_LED2"                                   : Linear   |
 |    Zone "Board Accent (Right Side)"                : Single   |
 |    Zone "LED_C"                                    : Single   |
 \*-------------------------------------------------------------*/
-static gb_fusion2_layout it8297_2_device =
+static gb_fusion2_layout it8297_4_device =
 {
     &common_d_led1_zone,
     &common_d_led2_zone,
@@ -1065,21 +1138,53 @@ static gb_fusion2_layout it8297_2_device =
 
 static const gb_fusion2_device z390_i_aor_pro_wifi_device =
 {
-    &it8297_2_device,
+    &it8297_4_device,
     0x0370005F,
     0,
-    "Z390 I AORUS PRO WIFI",
+    "Z390 I AORUS PRO WIFI-CF",
 };
 
 /*-------------------------------------------------------------*\
-|  Layout  3    048D:8297                                       |
+|  Layout  5    048D:8297                                       |
+|                                                               |
+|    Zone "D_LED1"                                   : Linear   |
+|    Zone "D_LED2"                                   : Linear   |
+|    Zone "I/O Cover"                                : Single   |
+|    Zone "LED_C1/LED_C2"                            : Single   |
+\*-------------------------------------------------------------*/
+static gb_fusion2_layout it8297_5_device =
+{
+    &common_d_led1_zone,
+    &common_d_led2_zone,
+    &common_io_cov_1_zone,
+    &common_led_c1_c2_5_zone,
+    nullptr,
+    nullptr,
+    nullptr,
+    nullptr,
+    nullptr,
+    nullptr,
+    nullptr,
+    nullptr,
+};
+
+static const gb_fusion2_device x299x_designaire_10g_device =
+{
+    &it8297_5_device,
+    0x0230005F,
+    0,
+    "X299X DESIGNARE 10G",
+};
+
+/*-------------------------------------------------------------*\
+|  Layout  6    048D:8297                                       |
 |                                                               |
 |    Zone "D_LED1"                                   : Linear   |
 |    Zone "D_LED2"                                   : Linear   |
 |    Zone "LED_CPU"                                  : Single   |
 |    Zone "LED_C1/LED_C2"                            : Single   |
 \*-------------------------------------------------------------*/
-static gb_fusion2_layout it8297_3_device =
+static gb_fusion2_layout it8297_6_device =
 {
     &common_d_led1_zone,
     &common_d_led2_zone,
@@ -1097,14 +1202,14 @@ static gb_fusion2_layout it8297_3_device =
 
 static const gb_fusion2_device x570_gmg_x_device =
 {
-    &it8297_3_device,
+    &it8297_6_device,
     0x0110005F,
     0,
     "X570 GAMING X",
 };
 
 /*-------------------------------------------------------------*\
-|  Layout  4    048D:8297                                       |
+|  Layout  7    048D:8297                                       |
 |                                                               |
 |    Zone "D_LED1"                                   : Linear   |
 |    Zone "D_LED2"                                   : Linear   |
@@ -1112,7 +1217,7 @@ static const gb_fusion2_device x570_gmg_x_device =
 |    Zone "LED_C1"                                   : Single   |
 |    Zone "LED_C2"                                   : Single   |
 \*-------------------------------------------------------------*/
-static gb_fusion2_layout it8297_4_device =
+static gb_fusion2_layout it8297_7_device =
 {
     &common_d_led1_zone,
     &common_d_led2_zone,
@@ -1130,7 +1235,7 @@ static gb_fusion2_layout it8297_4_device =
 
 static const gb_fusion2_device trx40_aor_master_device =
 {
-    &it8297_4_device,
+    &it8297_7_device,
     0x0210005F,
     0,
     "TRX40 AORUS MASTER",
@@ -1138,14 +1243,14 @@ static const gb_fusion2_device trx40_aor_master_device =
 
 static const gb_fusion2_device trx40_aor_designare_device =
 {
-    &it8297_4_device,
+    &it8297_7_device,
     0x0210005F,
     0,
     "TRX40 DESIGNARE",
 };
 
 /*-------------------------------------------------------------*\
-|  Layout  5    048D:8297                                       |
+|  Layout  8    048D:8297                                       |
 |                                                               |
 |    Zone "D_LED1"                                   : Linear   |
 |    Zone "D_LED2"                                   : Linear   |
@@ -1154,7 +1259,7 @@ static const gb_fusion2_device trx40_aor_designare_device =
 |    Zone "PCI-E Accent"                             : Single   |
 |    Zone "LED_C2"                                   : Single   |
 \*-------------------------------------------------------------*/
-static gb_fusion2_layout it8297_5_device =
+static gb_fusion2_layout it8297_8_device =
 {
     &common_d_led1_zone,
     &common_d_led2_zone,
@@ -1172,21 +1277,21 @@ static gb_fusion2_layout it8297_5_device =
 
 static const gb_fusion2_device trx40_aor_pro_wifi_device =
 {
-    &it8297_5_device,
+    &it8297_8_device,
     0x0120005F,
     0,
     "TRX40 AORUS PRO WIFI",
 };
 
 /*-------------------------------------------------------------*\
-|  Layout  6    048D:8297                                       |
+|  Layout  9    048D:8297                                       |
 |                                                               |
 |    Zone "D_LED1/D_LED2"                            : Linear   |
-|    Zone "IO Cover"                                 : Linear   |
+|    Zone "I/O Cover"                                : Linear   |
 |    Zone "PCI-E Accent"                             : Single   |
 |    Zone "LED_C1/LED_C2"                            : Single   |
 \*-------------------------------------------------------------*/
-static gb_fusion2_layout it8297_6_device =
+static gb_fusion2_layout it8297_9_device =
 {
     &common_dled1_dled2_zone,
     &common_io_cov_7_zone,
@@ -1204,23 +1309,123 @@ static gb_fusion2_layout it8297_6_device =
 
 static const gb_fusion2_device x570_aor_mstr_device =
 {
-    &it8297_6_device,
+    &it8297_9_device,
     0x0120005F,
     0,
     "X570 AORUS MASTER",
 };
 
 /*-------------------------------------------------------------*\
-|  Layout  7    048D:8297                                       |
+|  Layout  10   048D:8297                                       |
 |                                                               |
 |    Zone "D_LED1/D_LED2"                            : Linear   |
-|    Zone "IO Cover"                                 : Single   |
-|    Zone "XMP Logo"                                 : Single   |
+|    Zone "I/O Cover"                                : Single   |
 |    Zone "Chipset Accent"                           : Single   |
-|    Zone "AMP Up Logo"                              : Single   |
+|    Zone "PCI-E Accent"                             : Single   |
 |    Zone "LED_C1/LED_C2"                            : Single   |
 \*-------------------------------------------------------------*/
-static gb_fusion2_layout it8297_7_device =
+static gb_fusion2_layout it8297_10_device =
+{
+    &common_dled1_dled2_zone,
+    &common_io_cov_1_zone,
+    &common_chip_acc_3_zone,
+    &common_pcie_acc_4_zone,
+    &common_led_c1_c2_5_zone,
+    nullptr,
+    nullptr,
+    nullptr,
+    nullptr,
+    nullptr,
+    nullptr,
+    nullptr,
+};
+
+static const gb_fusion2_device x299_aor_mstr_device =
+{
+    &it8297_10_device,
+    0x0910005F,
+    0,
+    "X299 AORUS MASTER",
+};
+
+/*-------------------------------------------------------------*\
+|  Layout  11   048D:8297                                       |
+|                                                               |
+|    Zone "D_LED1"                                   : Linear   |
+|    Zone "D_LED2"                                   : Linear   |
+|    Zone "I/O Cover"                                : Single   |
+|    Zone "PCI-E Accent"                             : Single   |
+|    Zone "LED_C1/LED_C2"                            : Single   |
+\*-------------------------------------------------------------*/
+static gb_fusion2_layout it8297_11_device =
+{
+    &common_d_led1_zone,
+    &common_d_led2_zone,
+    &common_io_cov_1_zone,
+    &common_pcie_acc_4_zone,
+    &common_led_c1_c2_5_zone,
+    nullptr,
+    nullptr,
+    nullptr,
+    nullptr,
+    nullptr,
+    nullptr,
+    nullptr,
+};
+
+static const gb_fusion2_device x299x_aor_mstr_device =
+{
+    &it8297_11_device,
+    0x0220005F,
+    0,
+    "X299X AORUS MASTER",
+};
+
+/*-------------------------------------------------------------*\
+|  Layout  12   048D:8297                                       |
+|                                                               |
+|    Zone "D_LED1/D_LED2"                            : Linear   |
+|    Zone "I/O Cover"                                : Linear   |
+|    Zone "Board Accent (Right Side)"                : Single   |
+|    Zone "LED_CPU"                                  : Single   |
+|    Zone "PCI-E Accent"                             : Single   |
+|    Zone "LED_C1/LED_C2"                            : Single   |
+\*-------------------------------------------------------------*/
+static gb_fusion2_layout it8297_12_device =
+{
+    &common_dled1_dled2_zone,
+    &common_io_cov_7_zone,
+    &common_brs_1_zone,
+    &common_led_cpu_3_zone,
+    &common_pcie_acc_4_zone,
+    &common_led_c1_c2_5_zone,
+    nullptr,
+    nullptr,
+    nullptr,
+    nullptr,
+    nullptr,
+    nullptr,
+};
+
+static const gb_fusion2_device x299x_aor_xtrm_wf_device =
+{
+    &it8297_12_device,
+    0x024001DF,
+    0,
+    "X299X AORUS XTREME WF",
+};
+
+/*-------------------------------------------------------------*\
+|  Layout  13   048D:8297                                       |
+|                                                               |
+|    Zone "D_LED1/D_LED2"                            : Linear   |
+|    Zone "I/O Cover"                                : Single   |
+|    Zone "XMP Logo"                                 : Single   |
+|    Zone "Chipset Accent"                           : Single   |
+|    Zone "AMP UP Logo"                              : Single   |
+|    Zone "LED_C1/LED_C2"                            : Single   |
+\*-------------------------------------------------------------*/
+static gb_fusion2_layout it8297_13_device =
 {
     &common_dled1_dled2_zone,
     &common_io_cov_1_zone,
@@ -1238,23 +1443,23 @@ static gb_fusion2_layout it8297_7_device =
 
 static const gb_fusion2_device z390_aor_ultra_device =
 {
-    &it8297_7_device,
+    &it8297_13_device,
     0x0190005F,
     0,
-    "Z390 AORUS ULTRA",
+    "Z390 AORUS ULTRA-CF",
 };
 
 /*-------------------------------------------------------------*\
-|  Layout  8    048D:8297                                       |
+|  Layout  14   048D:8297                                       |
 |                                                               |
 |    Zone "D_LED1/D_LED2"                            : Linear   |
-|    Zone "IO Cover"                                 : Single   |
+|    Zone "I/O Cover"                                : Single   |
 |    Zone "RAM Accent"                               : Single   |
 |    Zone "Chipset Accent"                           : Single   |
 |    Zone "PCI-E Accent"                             : Single   |
 |    Zone "LED_C1/LED_C2"                            : Single   |
 \*-------------------------------------------------------------*/
-static gb_fusion2_layout it8297_8_device =
+static gb_fusion2_layout it8297_14_device =
 {
     &common_dled1_dled2_zone,
     &common_io_cov_1_zone,
@@ -1272,39 +1477,39 @@ static gb_fusion2_layout it8297_8_device =
 
 static const gb_fusion2_device z390_aor_elite_device =
 {
-    &it8297_8_device,
+    &it8297_14_device,
     0x0180005F,
     0,
-    "Z390 AORUS ELITE",
+    "Z390 AORUS ELITE-CF",
 };
 
 static const gb_fusion2_device z390_aor_pro_device =
 {
-    &it8297_8_device,
+    &it8297_14_device,
     0x0180005F,
     0,
-    "Z390 AORUS PRO",
+    "Z390 AORUS PRO-CF",
 };
 
 static const gb_fusion2_device z390_aor_pro_wifi_device =
 {
-    &it8297_8_device,
+    &it8297_14_device,
     0x0180005F,
     0,
-    "Z390 AORUS PRO WIFI",
+    "Z390 AORUS PRO WIFI-CF",
 };
 
 /*-------------------------------------------------------------*\
-|  Layout  9    048D:8297                                       |
+|  Layout  15   048D:8297                                       |
 |                                                               |
 |    Zone "D_LED1"                                   : Linear   |
 |    Zone "D_LED2"                                   : Linear   |
-|    Zone "IO Cover"                                 : Single   |
+|    Zone "I/O Cover"                                : Single   |
 |    Zone "LED_CPU"                                  : Single   |
 |    Zone "PCI-E Accent"                             : Single   |
 |    Zone "LED_C1/LED_C2"                            : Single   |
 \*-------------------------------------------------------------*/
-static gb_fusion2_layout it8297_9_device =
+static gb_fusion2_layout it8297_15_device =
 {
     &common_d_led1_zone,
     &common_d_led2_zone,
@@ -1322,7 +1527,7 @@ static gb_fusion2_layout it8297_9_device =
 
 static const gb_fusion2_device x570_aor_elite_device =
 {
-    &it8297_9_device,
+    &it8297_15_device,
     0x0130005F,
     0,
     "X570 AORUS ELITE",
@@ -1330,7 +1535,7 @@ static const gb_fusion2_device x570_aor_elite_device =
 
 static const gb_fusion2_device x570_aor_elite_wifi_device =
 {
-    &it8297_9_device,
+    &it8297_15_device,
     0x0130005F,
     0,
     "X570 AORUS ELITE WIFI",
@@ -1338,7 +1543,7 @@ static const gb_fusion2_device x570_aor_elite_wifi_device =
 
 static const gb_fusion2_device x570_aor_pro_device =
 {
-    &it8297_9_device,
+    &it8297_15_device,
     0x0130005F,
     0,
     "X570 AORUS PRO",
@@ -1346,7 +1551,7 @@ static const gb_fusion2_device x570_aor_pro_device =
 
 static const gb_fusion2_device x570_aor_pro_wifi_device =
 {
-    &it8297_9_device,
+    &it8297_15_device,
     0x0130005F,
     0,
     "X570 AORUS PRO WIFI",
@@ -1354,22 +1559,22 @@ static const gb_fusion2_device x570_aor_pro_wifi_device =
 
 static const gb_fusion2_device x570_aor_ultra_device =
 {
-    &it8297_9_device,
+    &it8297_15_device,
     0x0140005F,
     0,
     "X570 AORUS ULTRA",
 };
 
 /*-------------------------------------------------------------*\
-|  Layout 10   048D:8297                                        |
+|  Layout 16   048D:8297                                        |
 |                                                               |
 |    Zone "D_LED1/D_LED2"                            : Linear   |
-|    Zone "IO Cover"                                 : Linear   |
+|    Zone "I/O Cover"                                : Linear   |
 |    Zone "PCI-E Accent"                             : Single   |
 |    Zone "Chipset Accent"                           : Single   |
 |    Zone "LED_C1/LED_C2"                            : Single   |
 \*-------------------------------------------------------------*/
-static gb_fusion2_layout it8297_10_device =
+static gb_fusion2_layout it8297_16_device =
 {
     &common_dled1_dled2_zone,
     &common_io_cov_7_zone,
@@ -1387,14 +1592,14 @@ static gb_fusion2_layout it8297_10_device =
 
 static const gb_fusion2_device x570_aor_xtrm_device =
 {
-    &it8297_10_device,
+    &it8297_16_device,
     0x016001DF,
     0,
     "X570 AORUS XTREME",
 };
 
 /*-------------------------------------------------------------*\
-|  Layout 11   048D:8297                                        |
+|  Layout 17   048D:8297                                        |
 |                                                               |
 |    Zone "D_LED"                                    : Linear   |
 |    Zone "Board Accent (Right Side, Top)"           : Single   |
@@ -1403,7 +1608,7 @@ static const gb_fusion2_device x570_aor_xtrm_device =
 |    Zone "Board Accent (Right Side, Bottom)"        : Single   |
 |    Zone "LED_C"                                    : Single   |
 \*-------------------------------------------------------------*/
-static gb_fusion2_layout it8297_11_device =
+static gb_fusion2_layout it8297_17_device =
 {
     &common_d_led_zone,
     &common_brst_1_zone,
@@ -1421,30 +1626,30 @@ static gb_fusion2_layout it8297_11_device =
 
 static const gb_fusion2_device x570_i_aor_pro_wifi_device =
 {
-    &it8297_11_device,
+    &it8297_17_device,
     0x0350007F,
     0,
     "X570 I AORUS PRO WIFI",
 };
 
 /*-------------------------------------------------------------*\
-|  Layout 12   048D:8297                                        |
+|  Layout 18   048D:8297                                        |
 |                                                               |
 |    Zone "D_LED1/D_LED2"                            : Linear   |
-|    Zone "IO Cover"                                 : Linear   |
+|    Zone "I/O Cover"                                : Linear   |
 |    Zone "XMP Logo"                                 : Single   |
 |    Zone "Chipset Accent"                           : Single   |
 |    Zone "PCI-E Accent"                             : Single   |
 |    Zone "LED_C1/LED_C2"                            : Single   |
 \*-------------------------------------------------------------*/
-static gb_fusion2_layout it8297_12_device =
+static gb_fusion2_layout it8297_18_device =
 {
     &common_dled1_dled2_zone,
     &common_io_cov_7_zone,
+    &common_xmp_logo_2_zone,
     &common_chip_acc_3_zone,
     &common_pcie_acc_4_zone,
     &common_led_c1_c2_5_zone,
-    nullptr,
     nullptr,
     nullptr,
     nullptr,
@@ -1455,25 +1660,25 @@ static gb_fusion2_layout it8297_12_device =
 
 static const gb_fusion2_device z390_aor_mstr_device =
 {
-    &it8297_12_device,
+    &it8297_18_device,
     0x01A0005F,
     0,
-    "Z390 AORUS MASTER",
+    "Z390 AORUS MASTER-CF",
 };
 
 static const gb_fusion2_device z390_aor_mstr_g2_device =
 {
-    &it8297_12_device,
+    &it8297_18_device,
     0x01A0005F,
     0,
     "Z390 AORUS MASTER G2 EDITION",
 };
 
 /*-------------------------------------------------------------*\
-|  Layout 13   048D:8297                                        |
+|  Layout 19   048D:8297                                        |
 |                                                               |
 |    Zone "D_LED1/D_LED2"                            : Linear   |
-|    Zone "IO Cover"                                 : Single   |
+|    Zone "I/O Cover"                                : Single   |
 |    Zone "XMP Logo"                                 : Single   |
 |    Zone "XTREME Logo"                              : Single   |
 |    Zone "ESS Logo"                                 : Single   |
@@ -1481,9 +1686,10 @@ static const gb_fusion2_device z390_aor_mstr_g2_device =
 |    Zone "Chipset Accent"                           : Single   |
 |    Zone "Board Accent (Right Side)"                : Single   |
 \*-------------------------------------------------------------*/
-static gb_fusion2_layout it8297_13_device =
+static gb_fusion2_layout it8297_19_device =
 {
     &common_dled1_dled2_zone,
+    &common_io_cov_1_zone,
     &common_xmp_logo_2_zone,
     &common_xtrm_logo_3_zone,
     &common_ess_logo_4_zone,
@@ -1494,42 +1700,41 @@ static gb_fusion2_layout it8297_13_device =
     nullptr,
     nullptr,
     nullptr,
-    nullptr,
 };
 
 static const gb_fusion2_device z390_aor_xtrm_device =
 {
-    &it8297_13_device,
+    &it8297_19_device,
     0x01B0005F,
     0,
-    "Z390 AORUS XTREME",
+    "Z390 AORUS XTREME-CF",
 };
 
 static const gb_fusion2_device z390_aor_xtrm_wtr_force_device =
 {
-    &it8297_13_device,
+    &it8297_19_device,
     0x01B0005F,
     0,
-    "Z390 AORUS XTREME WATERFORCE",
+    "Z390 AORUS XTREME WATERFORCE-CF",
 };
 
 static const gb_fusion2_device z390_aor_xtrm_wtr_force_5g_device =
 {
-    &it8297_13_device,
+    &it8297_19_device,
     0x01B0005F,
     0,
-    "Z390 AORUS XTREME WATERFORCE 5G",
+    "Z390 AORUS XTREME WATERFORCE5G-CF",
 };
 
 /*-------------------------------------------------------------*\
-|  Layout 14   048D:8297                                        |
+|  Layout 20   048D:8297                                        |
 |                                                               |
 |    Zone "D_LED1"                                   : Linear   |
-|    Zone "D_LED2 + AUX"                             : Linear   |
+|    Zone "D_LED2 + Aux"                             : Linear   |
 |    Zone "LED_C1"                                   : Single   |
 |    Zone "LED_C2"                                   : Single   |
 \*-------------------------------------------------------------*/
-static gb_fusion2_layout it8297_14_device =
+static gb_fusion2_layout it8297_20_device =
 {
     &common_d_led1_zone,
     &common_d_led2_aux_zone,
@@ -1547,20 +1752,20 @@ static gb_fusion2_layout it8297_14_device =
 
 static const gb_fusion2_device trx40_aor_xtrm_device =
 {
-    &it8297_14_device,
+    &it8297_20_device,
     0x023001DF,
     0,
     "TRX40 AORUS XTREME",
 };
 
 /*-------------------------------------------------------------*\
-|  Layout 15   048D:8297                                        |
+|  Layout 21   048D:8297                                        |
 |                                                               |
 |    Zone "Aorus Logo"                               : Single   |
 |    Zone "Chipset Accent"                           : Single   |
 |    Zone "Board Accent (Right Side)"                : Single   |
 \*-------------------------------------------------------------*/
-static gb_fusion2_layout it8297_15_device =
+static gb_fusion2_layout it8297_21_device =
 {
     &common_aor_logo_3_zone,
     &common_chip_acc_4_zone,
@@ -1578,7 +1783,7 @@ static gb_fusion2_layout it8297_15_device =
 
 static const gb_fusion2_device trx40_aor_xtrm_2_device =
 {
-    &it8297_15_device,
+    &it8297_21_device,
     0x023001DF,
     1,
     "TRX40 AORUS XTREME",
@@ -1673,7 +1878,7 @@ static const gb_fusion2_device b650_ud_ac_device =
     &it5702_2_device,
     0x2120005F,
     0,
-    "B650 UD AC",
+    "B650 UD AC-Y1",
 };
 
 static const gb_fusion2_device b650_ud_ax_device =
@@ -1681,7 +1886,7 @@ static const gb_fusion2_device b650_ud_ax_device =
     &it5702_2_device,
     0x2120005F,
     0,
-    "B650 UD AX",
+    "B650 UD AX-Y1",
 };
 
 /*-------------------------------------------------------------*\
@@ -1736,6 +1941,46 @@ static gb_fusion2_layout it5702_4_device =
     nullptr,
 };
 
+static const gb_fusion2_device a520i_ac_device =
+{
+    &it5702_4_device,
+    0x0040005F,
+    0,
+    "A520I AC",
+};
+
+static const gb_fusion2_device a520m_ds3h_device =
+{
+    &it5702_4_device,
+    0x0040005F,
+    0,
+    "A520M DS3H",
+};
+
+static const gb_fusion2_device a520m_ds3h_ac_device =
+{
+    &it5702_4_device,
+    0x0040005F,
+    0,
+    "A520M DS3H AC",
+};
+
+static const gb_fusion2_device a520m_h_device =
+{
+    &it5702_4_device,
+    0x0040005F,
+    0,
+    "A520M H",
+};
+
+static const gb_fusion2_device a520m_s2h_device =
+{
+    &it5702_4_device,
+    0x0040005F,
+    0,
+    "A520M S2H",
+};
+
 static const gb_fusion2_device a620i_ax_device =
 {
     &it5702_4_device,
@@ -1744,12 +1989,12 @@ static const gb_fusion2_device a620i_ax_device =
     "A620I AX",
 };
 
-static const gb_fusion2_device a620m_c_device =
+static const gb_fusion2_device a620m_c_y1_device =
 {
     &it5702_4_device,
     0x1030005F,
     0,
-    "A620M C",
+    "A620M C-Y1",
 };
 
 static const gb_fusion2_device a620m_ds3h_device =
@@ -1792,6 +2037,30 @@ static const gb_fusion2_device a620m_s2h_device =
     "A620M S2H",
 };
 
+static const gb_fusion2_device b550m_gmg_device =
+{
+    &it5702_4_device,
+    0x0020005F,
+    0,
+    "B550M GAMING",
+};
+
+static const gb_fusion2_device b550m_h_device =
+{
+    &it5702_4_device,
+    0x0020005F,
+    0,
+    "B550M H",
+};
+
+static const gb_fusion2_device b550m_s2h_device =
+{
+    &it5702_4_device,
+    0x0020005F,
+    0,
+    "B550M S2H",
+};
+
 static const gb_fusion2_device b650i_ax_device =
 {
     &it5702_4_device,
@@ -1800,20 +2069,12 @@ static const gb_fusion2_device b650i_ax_device =
     "B650I AX",
 };
 
-static const gb_fusion2_device b650m_c_device =
-{
-    &it5702_4_device,
-    0x0820005F,
-    0,
-    "B650M C",
-};
-
 static const gb_fusion2_device b650m_c_v2_device =
 {
     &it5702_4_device,
     0x0820005F,
     0,
-    "B650M C V2",
+    "B650M C V2-Y1",
 };
 
 static const gb_fusion2_device b650m_c_v3_device =
@@ -1821,7 +2082,15 @@ static const gb_fusion2_device b650m_c_v3_device =
     &it5702_4_device,
     0x0820005F,
     0,
-    "B650M C V3",
+    "B650M C V3-Y1",
+};
+
+static const gb_fusion2_device b650m_c_device =
+{
+    &it5702_4_device,
+    0x0820005F,
+    0,
+    "B650M C-Y1",
 };
 
 static const gb_fusion2_device b650m_d2h_device =
@@ -1888,70 +2157,6 @@ static const gb_fusion2_device b760m_pwr_ddr4_device =
     "B760M POWER DDR4",
 };
 
-static const gb_fusion2_device a520i_ac_device =
-{
-    &it5702_4_device,
-    0x0040005F,
-    0,
-    "A520I AC",
-};
-
-static const gb_fusion2_device a520m_ds3h_device =
-{
-    &it5702_4_device,
-    0x0040005F,
-    0,
-    "A520M DS3H",
-};
-
-static const gb_fusion2_device a520m_ds3h_ac_device =
-{
-    &it5702_4_device,
-    0x0040005F,
-    0,
-    "A520M DS3H AC",
-};
-
-static const gb_fusion2_device a520m_h_device =
-{
-    &it5702_4_device,
-    0x0040005F,
-    0,
-    "A520M H",
-};
-
-static const gb_fusion2_device a520m_s2h_device =
-{
-    &it5702_4_device,
-    0x0040005F,
-    0,
-    "A520M S2H",
-};
-
-static const gb_fusion2_device b550m_gmg_device =
-{
-    &it5702_4_device,
-    0x0020005F,
-    0,
-    "B550M GAMING",
-};
-
-static const gb_fusion2_device b550m_h_device =
-{
-    &it5702_4_device,
-    0x0020005F,
-    0,
-    "B550M H",
-};
-
-static const gb_fusion2_device b550m_s2h_device =
-{
-    &it5702_4_device,
-    0x0020005F,
-    0,
-    "B550M S2H",
-};
-
 static const gb_fusion2_device z590i_vis_d_device =
 {
     &it5702_4_device,
@@ -1990,6 +2195,14 @@ static const gb_fusion2_device b460m_ds3h_v2_device =
     "B460M DS3H V2",
 };
 
+static const gb_fusion2_device b560_ds3h_ac_device =
+{
+    &it5702_5_device,
+    0x1160005F,
+    0,
+    "B560 DS3H AC-Y1",
+};
+
 static const gb_fusion2_device h490m_ds3h_device =
 {
     &it5702_5_device,
@@ -2004,14 +2217,6 @@ static const gb_fusion2_device z490m_device =
     0x00A0005F,
     0,
     "Z490M",
-};
-
-static const gb_fusion2_device b560_ds3h_ac_device =
-{
-    &it5702_5_device,
-    0x1160005F,
-    0,
-    "B560 DS3H AC",
 };
 
 static const gb_fusion2_device z590_d_device =
@@ -2167,7 +2372,7 @@ static const gb_fusion2_device z790_aor_mstr_x_device =
 |  Layout  8   048D:5702                                        |
 |                                                               |
 |    Zone "D_LED"                                    : Linear   |
-|    Zone "Board Accent(Right Side)"                 : Single   |
+|    Zone "Board Accent (Right Side)"                : Single   |
 |    Zone "LED_C"                                    : Single   |
 \*-------------------------------------------------------------*/
 static gb_fusion2_layout it5702_8_device =
@@ -2186,20 +2391,20 @@ static gb_fusion2_layout it5702_8_device =
     nullptr,
 };
 
-static const gb_fusion2_device z490i_aor_ultra_device =
-{
-    &it5702_8_device,
-    0x0350007F,
-    0,
-    "Z490I AORUS ULTRA",
-};
-
 static const gb_fusion2_device h490i_aor_pro_ax_device =
 {
     &it5702_8_device,
     0x0B50007F,
     0,
     "H470I AORUS PRO AX",
+};
+
+static const gb_fusion2_device z490i_aor_ultra_device =
+{
+    &it5702_8_device,
+    0x0350007F,
+    0,
+    "Z490I AORUS ULTRA",
 };
 
 /*-------------------------------------------------------------*\
@@ -2287,78 +2492,6 @@ static gb_fusion2_layout it5702_11_device =
     nullptr,
 };
 
-static const gb_fusion2_device b650m_d2h_ddr4_device =
-{
-    &it5702_11_device,
-    0x0810005F,
-    0,
-    "B660M D2H DDR4",
-};
-
-static const gb_fusion2_device b650m_d3h_ddr4_device =
-{
-    &it5702_11_device,
-    0x0810005F,
-    0,
-    "B660M D3H DDR4",
-};
-
-static const gb_fusion2_device b650m_ds3h_ax_ddr4_device =
-{
-    &it5702_11_device,
-    0x0810005F,
-    0,
-    "B660M DS3H AX DDR4",
-};
-
-static const gb_fusion2_device b650m_ds3h_ddr4_device =
-{
-    &it5702_11_device,
-    0x0810005F,
-    0,
-    "B660M DS3H DDR4",
-};
-
-static const gb_fusion2_device b650m_gmg_ac_device =
-{
-    &it5702_11_device,
-    0x0810005F,
-    0,
-    "B660M GAMING AC",
-};
-
-static const gb_fusion2_device b650m_gmg_ac_ddr4_device =
-{
-    &it5702_11_device,
-    0x0810005F,
-    0,
-    "B660M GAMING AC DDR4",
-};
-
-static const gb_fusion2_device b650m_gmg_ddr4_device =
-{
-    &it5702_11_device,
-    0x0810005F,
-    0,
-    "B660M GAMING DDR4",
-};
-
-static const gb_fusion2_device b650m_pwr_ddr4_device =
-{
-    &it5702_11_device,
-    0x0810005F,
-    0,
-    "B660M POWER DDR4",
-};
-
-static const gb_fusion2_device z690m_ds3h_ddr4_device =
-{
-    &it5702_11_device,
-    0x00C0005F,
-    0,
-    "Z690M DS3H DDR4",
-};
-
 static const gb_fusion2_device b560_hd3_device =
 {
     &it5702_11_device,
@@ -2437,6 +2570,78 @@ static const gb_fusion2_device b560m_pwr_device =
     0x1020005F,
     0,
     "B560M POWER",
+};
+
+static const gb_fusion2_device b650m_d2h_ddr4_device =
+{
+    &it5702_11_device,
+    0x0810005F,
+    0,
+    "B660M D2H DDR4",
+};
+
+static const gb_fusion2_device b650m_d3h_ddr4_device =
+{
+    &it5702_11_device,
+    0x0810005F,
+    0,
+    "B660M D3H DDR4",
+};
+
+static const gb_fusion2_device b650m_ds3h_ax_ddr4_device =
+{
+    &it5702_11_device,
+    0x0810005F,
+    0,
+    "B660M DS3H AX DDR4",
+};
+
+static const gb_fusion2_device b650m_ds3h_ddr4_device =
+{
+    &it5702_11_device,
+    0x0810005F,
+    0,
+    "B660M DS3H DDR4",
+};
+
+static const gb_fusion2_device b650m_gmg_ac_device =
+{
+    &it5702_11_device,
+    0x0810005F,
+    0,
+    "B660M GAMING AC",
+};
+
+static const gb_fusion2_device b650m_gmg_ac_ddr4_device =
+{
+    &it5702_11_device,
+    0x0810005F,
+    0,
+    "B660M GAMING AC DDR4",
+};
+
+static const gb_fusion2_device b650m_gmg_ddr4_device =
+{
+    &it5702_11_device,
+    0x0810005F,
+    0,
+    "B660M GAMING DDR4",
+};
+
+static const gb_fusion2_device b650m_pwr_ddr4_device =
+{
+    &it5702_11_device,
+    0x0810005F,
+    0,
+    "B660M POWER DDR4",
+};
+
+static const gb_fusion2_device z690m_ds3h_ddr4_device =
+{
+    &it5702_11_device,
+    0x00C0005F,
+    0,
+    "Z690M DS3H DDR4",
 };
 
 /*-------------------------------------------------------------*\
@@ -2613,14 +2818,6 @@ static gb_fusion2_layout it5702_13_device =
     nullptr,
 };
 
-static const gb_fusion2_device h470_hd3_device =
-{
-    &it5702_13_device,
-    0x0970005F,
-    0,
-    "H470 HD3",
-};
-
 static const gb_fusion2_device a620m_ds3h_2_device =
 {
     &it5702_13_device,
@@ -2717,6 +2914,14 @@ static const gb_fusion2_device b650m_k_2_device =
     "B650M K",
 };
 
+static const gb_fusion2_device h470_hd3_device =
+{
+    &it5702_13_device,
+    0x0970005F,
+    0,
+    "H470 HD3",
+};
+
 /*-------------------------------------------------------------*\
 |  Layout 14   048D:5702                                        |
 |                                                               |
@@ -2797,14 +3002,6 @@ static gb_fusion2_layout it5702_15_device =
     nullptr,
 };
 
-static const gb_fusion2_device z790_aor_elite_x_device =
-{
-    &it5702_15_device,
-    0x1120015F,
-    0,
-    "Z790 AORUS ELITE X",
-};
-
 static const gb_fusion2_device z790_aor_elite_x_ax_device =
 {
     &it5702_15_device,
@@ -2819,6 +3016,14 @@ static const gb_fusion2_device z790_aor_elite_x_wifi7_device =
     0x1120015F,
     0,
     "Z790 AORUS ELITE X WIFI7",
+};
+
+static const gb_fusion2_device z790_aor_elite_x_device =
+{
+    &it5702_15_device,
+    0x1120015F,
+    0,
+    "Z790 AORUS ELITE X-YM",
 };
 
 static const gb_fusion2_device z790_aor_tachyon_x_device =
@@ -2858,7 +3063,7 @@ static const gb_fusion2_device b450m_ds3h_v3_device =
     &it5702_16_device,
     0x2010005F,
     0,
-    "B450M DS3H V3",
+    "B450M DS3H V3-CF",
 };
 
 static const gb_fusion2_device b450m_ds3h_wifi_device =
@@ -2866,7 +3071,7 @@ static const gb_fusion2_device b450m_ds3h_wifi_device =
     &it5702_16_device,
     0x2010005F,
     0,
-    "B450M DS3H WIFI",
+    "B450M DS3H WIFI-CF",
 };
 
 /*-------------------------------------------------------------*\
@@ -2893,46 +3098,6 @@ static gb_fusion2_layout it5702_17_device =
     nullptr,
 };
 
-static const gb_fusion2_device w480_vision_d_device =
-{
-    &it5702_17_device,
-    0x2110005F,
-    0,
-    "W480 VISION D",
-};
-
-static const gb_fusion2_device z490_gmg_x_device =
-{
-    &it5702_17_device,
-    0x0140005F,
-    0,
-    "Z490 GAMING X",
-};
-
-static const gb_fusion2_device z490_gmg_x_ax_device =
-{
-    &it5702_17_device,
-    0x0140005F,
-    0,
-    "Z490 GAMING X AX",
-};
-
-static const gb_fusion2_device z490_ud_device =
-{
-    &it5702_17_device,
-    0x0140005F,
-    0,
-    "Z490 UD",
-};
-
-static const gb_fusion2_device z490_ud_ac_device =
-{
-    &it5702_17_device,
-    0x0140005F,
-    0,
-    "Z490 UD AC",
-};
-
 static const gb_fusion2_device b460m_ds3h_ac_device =
 {
     &it5702_17_device,
@@ -2941,20 +3106,20 @@ static const gb_fusion2_device b460m_ds3h_ac_device =
     "B460M DS3H AC",
 };
 
-static const gb_fusion2_device b660_ds3h_ac_device =
-{
-    &it5702_17_device,
-    0x0920005F,
-    0,
-    "B660 DS3H AC",
-};
-
 static const gb_fusion2_device b660_ds3h_ac_ddr4_device =
 {
     &it5702_17_device,
     0x0920005F,
     0,
-    "B660 DS3H AC DDR4",
+    "B660 DS3H AC DDR4-Y1",
+};
+
+static const gb_fusion2_device b660_ds3h_ac_device =
+{
+    &it5702_17_device,
+    0x0920005F,
+    0,
+    "B660 DS3H AC-Y1",
 };
 
 static const gb_fusion2_device b660_ds3h_ax_ddr4_device =
@@ -3213,6 +3378,86 @@ static const gb_fusion2_device b760m_gmg_x_ddr4_device =
     "B760M GAMING X DDR4",
 };
 
+static const gb_fusion2_device w480_vision_d_device =
+{
+    &it5702_17_device,
+    0x2110005F,
+    0,
+    "W480 VISION D",
+};
+
+static const gb_fusion2_device z490_aor_xtrm_device =
+{
+    &it5702_17_device,
+    0x029001DF,
+    0,
+    "Z490 AORUS XTREME",
+};
+
+static const gb_fusion2_device z490_aor_xtrm_waterforce_device =
+{
+    &it5702_17_device,
+    0x029001DF,
+    0,
+    "Z490 AORUS XTREME WF",
+};
+
+static const gb_fusion2_device z490_gmg_x_device =
+{
+    &it5702_17_device,
+    0x0140005F,
+    0,
+    "Z490 GAMING X",
+};
+
+static const gb_fusion2_device z490_gmg_x_ax_device =
+{
+    &it5702_17_device,
+    0x0140005F,
+    0,
+    "Z490 GAMING X AX",
+};
+
+static const gb_fusion2_device z490_ud_device =
+{
+    &it5702_17_device,
+    0x0140005F,
+    0,
+    "Z490 UD",
+};
+
+static const gb_fusion2_device z490_ud_ac_device =
+{
+    &it5702_17_device,
+    0x0140005F,
+    0,
+    "Z490 UD AC",
+};
+
+static const gb_fusion2_device z590_aor_xtrm_waterforce_device =
+{
+    &it5702_17_device,
+    0x029001DF,
+    0,
+    "Z590 AORUS XTREME WB",
+};
+
+static const gb_fusion2_device z590_ud_device =
+{
+    &it5702_17_device,
+    0x0120005F,
+    0,
+    "Z590 UD",
+};
+
+static const gb_fusion2_device z590_ud_ac_device =
+{
+    &it5702_17_device,
+    0x0120005F,
+    0,
+    "Z590 UD AC",
+};
+
 static const gb_fusion2_device z690_aero_d_device =
 {
     &it5702_17_device,
@@ -3245,6 +3490,22 @@ static const gb_fusion2_device z690_aor_elite_ax_device =
     "Z690 AORUS ELITE AX",
 };
 
+static const gb_fusion2_device z690_aor_xtrm_device =
+{
+    &it5702_17_device,
+    0x028001DF,
+    0,
+    "Z690 AORUS XTREME",
+};
+
+static const gb_fusion2_device z690_aor_xtrm_waterforce_device =
+{
+    &it5702_17_device,
+    0x029001DF,
+    0,
+    "Z690 AORUS XTREME WB",
+};
+
 static const gb_fusion2_device z690_ud_device =
 {
     &it5702_17_device,
@@ -3258,7 +3519,7 @@ static const gb_fusion2_device z690_ud_ac_device =
     &it5702_17_device,
     0x0110005F,
     0,
-    "Z690 UD AC",
+    "Z690 UD AC-Y1",
 };
 
 static const gb_fusion2_device z690_ud_ax_device =
@@ -3333,6 +3594,22 @@ static const gb_fusion2_device z790_aero_g_device =
     "Z790 AERO G",
 };
 
+static const gb_fusion2_device z790_aor_mstr_device =
+{
+    &it5702_17_device,
+    0x015001DF,
+    0,
+    "Z790 AORUS MASTER",
+};
+
+static const gb_fusion2_device z790_aor_xtrm_device =
+{
+    &it5702_17_device,
+    0x026001DF,
+    0,
+    "Z790 AORUS XTREME",
+};
+
 static const gb_fusion2_device z790_d_ddr4_device =
 {
     &it5702_17_device,
@@ -3405,76 +3682,12 @@ static const gb_fusion2_device z790_ud_ax_device =
     "Z790 UD AX",
 };
 
-static const gb_fusion2_device z590_ud_device =
+static const gb_fusion2_device z790_ud_wifi7_device =
 {
     &it5702_17_device,
     0x0120005F,
     0,
-    "Z590 UD",
-};
-
-static const gb_fusion2_device z590_ud_ac_device =
-{
-    &it5702_17_device,
-    0x0120005F,
-    0,
-    "Z590 UD AC",
-};
-
-static const gb_fusion2_device z790_aor_mstr_device =
-{
-    &it5702_17_device,
-    0x015001DF,
-    0,
-    "Z790 AORUS MASTER",
-};
-
-static const gb_fusion2_device z690_aor_xtrm_device =
-{
-    &it5702_17_device,
-    0x028001DF,
-    0,
-    "Z690 AORUS XTREME",
-};
-
-static const gb_fusion2_device z690_aor_xtrm_waterforce_device =
-{
-    &it5702_17_device,
-    0x029001DF,
-    0,
-    "Z690 AORUS XTREME WATERFORCE",
-};
-
-static const gb_fusion2_device z490_aor_xtrm_device =
-{
-    &it5702_17_device,
-    0x029001DF,
-    0,
-    "Z490 AORUS XTREME",
-};
-
-static const gb_fusion2_device z490_aor_xtrm_waterforce_device =
-{
-    &it5702_17_device,
-    0x029001DF,
-    0,
-    "Z490 AORUS XTREME WATERFORCE",
-};
-
-static const gb_fusion2_device z590_aor_xtrm_waterforce_device =
-{
-    &it5702_17_device,
-    0x029001DF,
-    0,
-    "Z590 AORUS XTREME WATERFORCE",
-};
-
-static const gb_fusion2_device z790_aor_xtrm_device =
-{
-    &it5702_17_device,
-    0x026001DF,
-    0,
-    "Z790 AORUS XTREME",
+    "Z790 UD WIFI7",
 };
 
 /*-------------------------------------------------------------*\
@@ -3562,15 +3775,15 @@ static const gb_fusion2_device b760m_gmg_wifi_plus_device =
 |                                                               |
 |    Zone "ARGB_V2_1/ARGB_V2_3"                      : Linear   |
 |    Zone "ARGB_V2_2"                                : Linear   |
-|    Zone "IO Cover (Top)"                           : Single   |
-|    Zone "IO Cover (Bottom)"                        : Single   |
+|    Zone "I/O Cover (Top)"                          : Single   |
+|    Zone "I/O Cover (Bottom)"                       : Single   |
 |    Zone "LED_C"                                    : Single   |
 \*-------------------------------------------------------------*/
 static gb_fusion2_layout it5702_20_device =
 {
-    &common_argb_v2_3_1_zone,
+    &common_argb_v2_1_3_zone,
     &common_argb_v2_2_zone,
-    &common_io_cov_1_zone,
+    &common_io_cov_top_1_zone,
     &common_io_cov_btm_4_zone,
     &common_led_c_5_zone,
     nullptr,
@@ -3590,20 +3803,20 @@ static const gb_fusion2_device x670e_aor_pro_x_device =
     "X670E AORUS PRO X",
 };
 
+static const gb_fusion2_device z790_aor_pro_x_wifi7_device =
+{
+    &it5702_20_device,
+    0x111001DF,
+    0,
+    "Z790 A PRO X WIFI7",
+};
+
 static const gb_fusion2_device z790_aor_pro_x_device =
 {
     &it5702_20_device,
     0x111001DF,
     0,
     "Z790 AORUS PRO X",
-};
-
-static const gb_fusion2_device z790_aor_pro_x_wifi7_device =
-{
-    &it5702_20_device,
-    0x111001DF,
-    0,
-    "Z790 AORUS PRO X WIFI7",
 };
 
 /*-------------------------------------------------------------*\
@@ -3617,11 +3830,11 @@ static const gb_fusion2_device z790_aor_pro_x_wifi7_device =
 \*-------------------------------------------------------------*/
 static gb_fusion2_layout it5702_21_device =
 {
-    &common_argb_v2_3_1_zone,
+    &common_argb_v2_1_3_zone,
     &common_argb_v2_2_zone,
     &common_led_c1_2_zone,
     &common_led_c3_4_zone,
-    &common_led_c_5_zone,
+    &common_led_c2_5_zone,
     nullptr,
     nullptr,
     nullptr,
@@ -3629,14 +3842,6 @@ static gb_fusion2_layout it5702_21_device =
     nullptr,
     nullptr,
     nullptr,
-};
-
-static const gb_fusion2_device z790_aor_xtreme_x_ice_device =
-{
-    &it5702_21_device,
-    0x1250005F,
-    0,
-    "Z790 AORUS XTREME X ICE",
 };
 
 static const gb_fusion2_device z790_aor_xtreme_x_device =
@@ -3647,12 +3852,20 @@ static const gb_fusion2_device z790_aor_xtreme_x_device =
     "Z790 AORUS XTREME X",
 };
 
+static const gb_fusion2_device z790_aor_xtreme_x_ice_device =
+{
+    &it5702_21_device,
+    0x1250005F,
+    0,
+    "Z790 AORUS XTREME X ICE",
+};
+
 /*-------------------------------------------------------------*\
 |  Layout 22   048D:5702                                        |
 |                                                               |
 |    Zone "D_LED1"                                   : Linear   |
 |    Zone "D_LED2"                                   : Linear   |
-|    Zone "IO Cover"                                 : Single   |
+|    Zone "I/O Cover"                                : Single   |
 |    Zone "LED_C1"                                   : Single   |
 |    Zone "LED_C2"                                   : Single   |
 \*-------------------------------------------------------------*/
@@ -3680,6 +3893,39 @@ static const gb_fusion2_device z490_vision_g_device =
     "Z490 VISION G",
 };
 
+static const gb_fusion2_device z590_aor_ultra_device =
+{
+    &it5702_22_device,
+    0x0130005F,
+    0,
+    "Z590 AORUS ULTRA",
+};
+
+static const gb_fusion2_device z590_vision_d_device =
+{
+    &it5702_22_device,
+    0x0130005F,
+    0,
+    "Z590 VISION D",
+};
+
+static const gb_fusion2_device z590_vision_g_device =
+{
+    &it5702_22_device,
+    0x0130005F,
+    0,
+    "Z590 VISION G",
+};
+
+
+static const gb_fusion2_device z690_aor_elite_stealth_device =
+{
+    &it5702_22_device,
+    0x0150005F,
+    0,
+    "Z690 AORUS ELITE STEALTH",
+};
+
 static const gb_fusion2_device z690_aor_pro_device =
 {
     &it5702_22_device,
@@ -3702,30 +3948,6 @@ static const gb_fusion2_device z690_aor_ultra_device =
     0x0130015F,
     0,
     "Z690 AORUS ULTRA",
-};
-
-static const gb_fusion2_device z590_aor_ultra_device =
-{
-    &it5702_22_device,
-    0x0130015F,
-    0,
-    "Z590 AORUS ULTRA",
-};
-
-static const gb_fusion2_device z590_vision_d_device =
-{
-    &it5702_22_device,
-    0x0130015F,
-    0,
-    "Z590 VISION D",
-};
-
-static const gb_fusion2_device z590_vision_g_device =
-{
-    &it5702_22_device,
-    0x0130015F,
-    0,
-    "Z590 VISION G",
 };
 
 /*-------------------------------------------------------------*\
@@ -3751,14 +3973,6 @@ static gb_fusion2_layout it5702_23_device =
     nullptr,
     nullptr,
     nullptr,
-};
-
-static const gb_fusion2_device z490m_gmg_x_device =
-{
-    &it5702_23_device,
-    0x0040005F,
-    0,
-    "Z490M GAMING X",
 };
 
 static const gb_fusion2_device b460m_aor_elite_device =
@@ -3801,6 +4015,14 @@ static const gb_fusion2_device b560m_aor_pro_ax_device =
     "B560M AORUS PRO AX",
 };
 
+static const gb_fusion2_device z490m_gmg_x_device =
+{
+    &it5702_23_device,
+    0x0040005F,
+    0,
+    "Z490M GAMING X",
+};
+
 /*-------------------------------------------------------------*\
 |  Layout 24   048D:5702                                        |
 |                                                               |
@@ -3824,62 +4046,6 @@ static gb_fusion2_layout it5702_24_device =
     nullptr,
     nullptr,
     nullptr,
-};
-
-static const gb_fusion2_device b550m_ds3h_r2_device =
-{
-    &it5702_24_device,
-    0x0030005F,
-    0,
-    "B550M DS3H R2",
-};
-
-static const gb_fusion2_device b650_aero_g_device =
-{
-    &it5702_24_device,
-    0x0910005F,
-    0,
-    "B650 AERO G",
-};
-
-static const gb_fusion2_device b650_gmg_x_device =
-{
-    &it5702_24_device,
-    0x0910005F,
-    0,
-    "B650 GAMING X",
-};
-
-static const gb_fusion2_device b650_gmg_x_ax_device =
-{
-    &it5702_24_device,
-    0x0910005F,
-    0,
-    "B650 GAMING X AX",
-};
-
-static const gb_fusion2_device b650_gmg_x_ax_v2_device =
-{
-    &it5702_24_device,
-    0x0910005F,
-    0,
-    "B650 GAMING X AX V2",
-};
-
-static const gb_fusion2_device x670_aor_elite_ax_device =
-{
-    &it5702_24_device,
-    0x0110005F,
-    0,
-    "X670 AORUS ELITE AX",
-};
-
-static const gb_fusion2_device x670_gmg_x_ax_device =
-{
-    &it5702_24_device,
-    0x0110005F,
-    0,
-    "X670 GAMING X AX",
 };
 
 static const gb_fusion2_device b550_eagle_device =
@@ -3914,22 +4080,6 @@ static const gb_fusion2_device b550_gmg_x_v2_device =
     "B550 GAMING X V2",
 };
 
-static const gb_fusion2_device b550_vision_d_device =
-{
-    &it5702_24_device,
-    0x0140005F,
-    0,
-    "B550 VISION D",
-};
-
-static const gb_fusion2_device b550_vision_dp_device =
-{
-    &it5702_24_device,
-    0x0140005F,
-    0,
-    "B550 VISION D-P",
-};
-
 static const gb_fusion2_device b550_ud_ac_device =
 {
     &it5702_24_device,
@@ -3946,6 +4096,29 @@ static const gb_fusion2_device b550_ud_ac_y1_device =
     "B550 UD AC-Y1",
 };
 
+static const gb_fusion2_device b550_ud_wifi6e_device =
+{
+    &it5702_24_device,
+    0x0140005F,
+    0,
+    "B550 UD WIFI6E",
+};
+
+static const gb_fusion2_device b550_vision_d_device =
+{
+    &it5702_24_device,
+    0x0140005F,
+    0,
+    "B550 VISION D",
+};
+
+static const gb_fusion2_device b550_vision_dp_device =
+{
+    &it5702_24_device,
+    0x0140005F,
+    0,
+    "B550 VISION D-P",
+};
 
 static const gb_fusion2_device b550m_aor_elite_device =
 {
@@ -3987,12 +4160,53 @@ static const gb_fusion2_device b550m_ds3h_ac_r2_device =
     "B550M DS3H AC R2",
 };
 
+static const gb_fusion2_device b550m_ds3h_r2_device =
+{
+    &it5702_24_device,
+    0x0030005F,
+    0,
+    "B550M DS3H R2",
+};
+
 static const gb_fusion2_device b550m_gmg_x_wifi6_device =
 {
     &it5702_24_device,
     0x0030005F,
     0,
     "B550M GAMING X WIFI6",
+};
+
+
+static const gb_fusion2_device b650_aero_g_device =
+{
+    &it5702_24_device,
+    0x0910005F,
+    0,
+    "B650 AERO G",
+};
+
+static const gb_fusion2_device b650_gmg_x_device =
+{
+    &it5702_24_device,
+    0x0910005F,
+    0,
+    "B650 GAMING X",
+};
+
+static const gb_fusion2_device b650_gmg_x_ax_device =
+{
+    &it5702_24_device,
+    0x0910005F,
+    0,
+    "B650 GAMING X AX",
+};
+
+static const gb_fusion2_device b650_gmg_x_ax_v2_device =
+{
+    &it5702_24_device,
+    0x0910005F,
+    0,
+    "B650 GAMING X AX V2",
 };
 
 static const gb_fusion2_device x570s_aero_g_device =
@@ -4009,6 +4223,22 @@ static const gb_fusion2_device x570s_ud_device =
     0x0110015F,
     0,
     "X570S UD",
+};
+
+static const gb_fusion2_device x670_aor_elite_ax_device =
+{
+    &it5702_24_device,
+    0x0110005F,
+    0,
+    "X670 AORUS ELITE AX",
+};
+
+static const gb_fusion2_device x670_gmg_x_ax_device =
+{
+    &it5702_24_device,
+    0x0110005F,
+    0,
+    "X670 GAMING X AX",
 };
 
 static const gb_fusion2_device x670e_aor_xtrm_device =
@@ -4042,6 +4272,14 @@ static gb_fusion2_layout it5702_25_device =
     nullptr,
     nullptr,
     nullptr,
+};
+
+static const gb_fusion2_device a520_aor_elite_device =
+{
+    &it5702_25_device,
+    0x0150005F,
+    0,
+    "A520 AORUS ELITE",
 };
 
 static const gb_fusion2_device b660m_aor_pro_device =
@@ -4106,6 +4344,14 @@ static const gb_fusion2_device b760m_aor_elite_ddr4_device =
     0x0860015F,
     0,
     "B760M AORUS ELITE DDR4",
+};
+
+static const gb_fusion2_device z590_aor_tachyon_device =
+{
+    &it5702_25_device,
+    0x0180005F,
+    0,
+    "Z590 AORUS TACHYON",
 };
 
 static const gb_fusion2_device z690_aor_tachyon_device =
@@ -4196,22 +4442,6 @@ static const gb_fusion2_device z790m_aor_elite_ax_ice_device =
     "Z790M AORUS ELITE AX ICE",
 };
 
-static const gb_fusion2_device a520_aor_elite_device =
-{
-    &it5702_25_device,
-    0x0150005F,
-    0,
-    "A520 AORUS ELITE",
-};
-
-static const gb_fusion2_device z590_aor_tachyon_device =
-{
-    &it5702_25_device,
-    0x0180005F,
-    0,
-    "Z590 AORUS TACHYON",
-};
-
 /*-------------------------------------------------------------*\
 |  Layout 26   048D:5702                                        |
 |                                                               |
@@ -4258,9 +4488,9 @@ static const gb_fusion2_device z590m_gmg_x_device =
 |                                                               |
 |    Zone "D_LED1"                                   : Linear   |
 |    Zone "D_LED2"                                   : Linear   |
-|    Zone "IO Cover (Top)"                           : Single   |
+|    Zone "I/O Cover (Top)"                          : Single   |
 |    Zone "Chipset Accent"                           : Single   |
-|    Zone "IO Cover (Bottom)"                        : Single   |
+|    Zone "I/O Cover (Bottom)"                       : Single   |
 |    Zone "LED_C"                                    : Single   |
 \*-------------------------------------------------------------*/
 static gb_fusion2_layout it5702_27_device =
@@ -4295,8 +4525,6 @@ static const gb_fusion2_device b650e_aor_pro_x_usb4_device =
 |    Zone "Board Accent (Right Side, Top Middle)"    : Single   |
 |    Zone "Board Accent (Right Side, Bottom Middle)" : Single   |
 |    Zone "Board Accent (Right Side, Bottom)"        : Single   |
-|    Zone "Chipset Accent"                           : Single   |
-|    Zone "IO Cover (Bottom)"                        : Single   |
 |    Zone "LED_C"                                    : Single   |
 \*-------------------------------------------------------------*/
 static gb_fusion2_layout it5702_28_device =
@@ -4313,6 +4541,22 @@ static gb_fusion2_layout it5702_28_device =
     nullptr,
     nullptr,
     nullptr,
+};
+
+static const gb_fusion2_device b550i_aor_pro_ax_device =
+{
+    &it5702_28_device,
+    0x0360007F,
+    0,
+    "B550I AORUS PRO AX",
+};
+
+static const gb_fusion2_device b560i_aor_pro_ax_device =
+{
+    &it5702_28_device,
+    0x1310007F,
+    0,
+    "B560I AORUS PRO AX",
 };
 
 static const gb_fusion2_device b660i_aor_pro_ddr4_device =
@@ -4339,6 +4583,54 @@ static const gb_fusion2_device b760i_aor_pro_ddr4_device =
     "B760I AORUS PRO DDR4",
 };
 
+static const gb_fusion2_device x570si_aor_pro_ax_device =
+{
+    &it5702_28_device,
+    0x034000FF,
+    0,
+    "X570S I AORUS PRO AX",
+};
+
+static const gb_fusion2_device z590i_aor_ultra_device =
+{
+    &it5702_28_device,
+    0x0350007F,
+    0,
+    "Z590I AORUS ULTRA",
+};
+
+static const gb_fusion2_device b690i_aor_ultra_lite_device =
+{
+    &it5702_28_device,
+    0x034001DF,
+    0,
+    "Z690I A ULTRA LITE",
+};
+
+static const gb_fusion2_device b690i_aor_ultra_lite_ddr4_device =
+{
+    &it5702_28_device,
+    0x034001DF,
+    0,
+    "Z690I A ULTRA LITE D4",
+};
+
+static const gb_fusion2_device b690i_aor_ultra_plus_device =
+{
+    &it5702_28_device,
+    0x034001DF,
+    0,
+    "Z690I A ULTRA PLUS",
+};
+
+static const gb_fusion2_device b690i_aor_ultra_plus_ddr4_device =
+{
+    &it5702_28_device,
+    0x034001DF,
+    0,
+    "Z690I A ULTRA PLUS D4",
+};
+
 static const gb_fusion2_device b690i_aor_ultra_device =
 {
     &it5702_28_device,
@@ -4355,38 +4647,6 @@ static const gb_fusion2_device b690i_aor_ultra_ddr4_device =
     "Z690I AORUS ULTRA DDR4",
 };
 
-static const gb_fusion2_device b690i_aor_ultra_lite_device =
-{
-    &it5702_28_device,
-    0x034001DF,
-    0,
-    "Z690I AORUS ULTRA LITE",
-};
-
-static const gb_fusion2_device b690i_aor_ultra_lite_ddr4_device =
-{
-    &it5702_28_device,
-    0x034001DF,
-    0,
-    "Z690I AORUS ULTRA LITE DDR4",
-};
-
-static const gb_fusion2_device b690i_aor_ultra_plus_device =
-{
-    &it5702_28_device,
-    0x034001DF,
-    0,
-    "Z690I AORUS ULTRA PLUS",
-};
-
-static const gb_fusion2_device b690i_aor_ultra_plus_ddr4_device =
-{
-    &it5702_28_device,
-    0x034001DF,
-    0,
-    "Z690I AORUS ULTRA PLUS DDR4",
-};
-
 static const gb_fusion2_device b790i_aor_ultra_device =
 {
     &it5702_28_device,
@@ -4395,44 +4655,12 @@ static const gb_fusion2_device b790i_aor_ultra_device =
     "Z790I AORUS ULTRA",
 };
 
-static const gb_fusion2_device b550i_aor_pro_ax_device =
-{
-    &it5702_28_device,
-    0x0360007F,
-    0,
-    "B550I AORUS PRO AX",
-};
-
-static const gb_fusion2_device b560i_aor_pro_ax_device =
-{
-    &it5702_28_device,
-    0x1310007F,
-    0,
-    "B560I AORUS PRO AX",
-};
-
-static const gb_fusion2_device x570si_aor_pro_ax_device =
-{
-    &it5702_28_device,
-    0x034000FF,
-    0,
-    "X570SI AORUS PRO AX",
-};
-
-static const gb_fusion2_device z590i_aor_ultra_device =
-{
-    &it5702_28_device,
-    0x0350007F,
-    0,
-    "Z590I AORUS ULTRA",
-};
-
 /*-------------------------------------------------------------*\
 |  Layout 29   048D:5702                                        |
 |                                                               |
 |    Zone "D_LED1"                                   : Linear   |
 |    Zone "D_LED2"                                   : Linear   |
-|    Zone "IO Cover"                                 : Single   |
+|    Zone "I/O Cover"                                : Single   |
 |    Zone "LED_C1"                                   : Single   |
 |    Zone "PCI-E Accent"                             : Single   |
 |    Zone "LED_C2"                                   : Single   |
@@ -4451,6 +4679,22 @@ static gb_fusion2_layout it5702_29_device =
     nullptr,
     nullptr,
     nullptr,
+};
+
+static const gb_fusion2_device b460_aor_pro_ac_device =
+{
+    &it5702_29_device,
+    0x1170005F,
+    0,
+    "B460 AORUS PRO AC",
+};
+
+static const gb_fusion2_device h470_aor_pro_ax_device =
+{
+    &it5702_29_device,
+    0x0960005F,
+    0,
+    "H470 AORUS PRO AX",
 };
 
 static const gb_fusion2_device z490_aor_elite_device =
@@ -4477,22 +4721,6 @@ static const gb_fusion2_device z490_aor_pro_ax_device =
     "Z490 AORUS PRO AX",
 };
 
-static const gb_fusion2_device h470_aor_pro_ax_device =
-{
-    &it5702_29_device,
-    0x0960005F,
-    0,
-    "H470 AORUS PRO AX",
-};
-
-static const gb_fusion2_device b460_aor_pro_ac_device =
-{
-    &it5702_29_device,
-    0x1170005F,
-    0,
-    "B460 AORUS PRO AC",
-};
-
 static const gb_fusion2_device z590_aor_pro_ax_device =
 {
     &it5702_29_device,
@@ -4506,7 +4734,7 @@ static const gb_fusion2_device z590_aor_pro_ax_device =
 |                                                               |
 |    Zone "D_LED1"                                   : Linear   |
 |    Zone "D_LED2"                                   : Linear   |
-|    Zone "IO Cover"                                 : Single   |
+|    Zone "I/O Cover"                                : Single   |
 |    Zone "LED_C1"                                   : Single   |
 |    Zone "Chipset Accent"                           : Single   |
 |    Zone "LED_C2"                                   : Single   |
@@ -4525,46 +4753,6 @@ static gb_fusion2_layout it5702_30_device =
     nullptr,
     nullptr,
     nullptr,
-};
-
-static const gb_fusion2_device z490_aor_mstr_device =
-{
-    &it5702_30_device,
-    0x0170005F,
-    0,
-    "Z490 AORUS MASTER",
-};
-
-static const gb_fusion2_device z490_aor_mstr_waterforce_device =
-{
-    &it5702_30_device,
-    0x0170005F,
-    0,
-    "Z490 AORUS MASTER WATERFORCE",
-};
-
-static const gb_fusion2_device z490_aor_ultra_device =
-{
-    &it5702_30_device,
-    0x0170005F,
-    0,
-    "Z490 AORUS ULTRA",
-};
-
-static const gb_fusion2_device z490_aor_ultra_g2_device =
-{
-    &it5702_30_device,
-    0x0170005F,
-    0,
-    "Z490 AORUS ULTRA G2",
-};
-
-static const gb_fusion2_device z490_vision_d_device =
-{
-    &it5702_30_device,
-    0x0180005F,
-    0,
-    "Z490 VISION D",
 };
 
 static const gb_fusion2_device b760m_aor_pro_device =
@@ -4597,6 +4785,46 @@ static const gb_fusion2_device b760m_aor_pro_ddr4_device =
     0x0840015F,
     0,
     "B760M AORUS PRO DDR4",
+};
+
+static const gb_fusion2_device z490_aor_mstr_device =
+{
+    &it5702_30_device,
+    0x0170005F,
+    0,
+    "Z490 AORUS MASTER",
+};
+
+static const gb_fusion2_device z490_aor_mstr_waterforce_device =
+{
+    &it5702_30_device,
+    0x0170005F,
+    0,
+    "Z490 AORUS MASTER WF",
+};
+
+static const gb_fusion2_device z490_aor_ultra_device =
+{
+    &it5702_30_device,
+    0x0170005F,
+    0,
+    "Z490 AORUS ULTRA",
+};
+
+static const gb_fusion2_device z490_aor_ultra_g2_device =
+{
+    &it5702_30_device,
+    0x0170005F,
+    0,
+    "Z490 AORUS ULTRA-GU",
+};
+
+static const gb_fusion2_device z490_vision_d_device =
+{
+    &it5702_30_device,
+    0x0180005F,
+    0,
+    "Z490 VISION D",
 };
 
 static const gb_fusion2_device z590_aor_mstr_device =
@@ -4731,6 +4959,14 @@ static const gb_fusion2_device b660_aor_elite_ddr4_device =
     "B660 AORUS ELITE DDR4",
 };
 
+static const gb_fusion2_device z590_gmg_x_device =
+{
+    &it5702_32_device,
+    0x0140005F,
+    0,
+    "Z590 GAMING X",
+};
+
 static const gb_fusion2_device z690_gmg_x_device =
 {
     &it5702_32_device,
@@ -4755,20 +4991,12 @@ static const gb_fusion2_device z690_gmg_x_ddr4_v2_device =
     "Z690 GAMING X DDR4 V2",
 };
 
-static const gb_fusion2_device z590_gmg_x_device =
-{
-    &it5702_32_device,
-    0x0140005F,
-    0,
-    "Z590 GAMING X",
-};
-
 /*-------------------------------------------------------------*\
 |  Layout 33   048D:5702                                        |
 |                                                               |
 |    Zone "D_LED1"                                   : Linear   |
 |    Zone "D_LED2"                                   : Linear   |
-|    Zone "IO Cover"                                 : Single   |
+|    Zone "I/O Cover"                                : Single   |
 |    Zone "LED_C1"                                   : Single   |
 |    Zone "LED_CPU"                                  : Single   |
 |    Zone "LED_C2"                                   : Single   |
@@ -4884,10 +5112,10 @@ static const gb_fusion2_device z590_aor_elite_ax_device =
 |                                                               |
 |    Zone "ARGB_V2_1/ARGB_V2_3"                      : Linear   |
 |    Zone "ARGB_V2_2"                                : Linear   |
-|    Zone "IO Cover (Bottom)"                        : Single   |
-|    Zone "IO Cover (Bottom Middle)"                 : Single   |
-|    Zone "IO Cover (Top Middle)"                    : Single   |
-|    Zone "IO Cover (Top)"                           : Single   |
+|    Zone "I/O Cover (Bottom)"                       : Single   |
+|    Zone "I/O Cover (Bottom Middle)"                : Single   |
+|    Zone "I/O Cover (Top Middle)"                   : Single   |
+|    Zone "I/O Cover (Top)"                          : Single   |
 |    Zone "LED_C2"                                   : Single   |
 \*-------------------------------------------------------------*/
 static gb_fusion2_layout it5702_35_device =
@@ -4919,10 +5147,10 @@ static const gb_fusion2_device b760m_aor_elite_x_ax_device =
 |                                                               |
 |    Zone "D_LED1"                                   : Linear   |
 |    Zone "D_LED2"                                   : Linear   |
-|    Zone "IO Cover (Top)"                           : Single   |
+|    Zone "I/O Cover (Top)"                          : Single   |
 |    Zone "LED_C1"                                   : Single   |
 |    Zone "LED_CPU"                                  : Single   |
-|    Zone "IO Cover (Bottom)"                        : Single   |
+|    Zone "I/O Cover (Bottom)"                       : Single   |
 |    Zone "LED_C2"                                   : Single   |
 \*-------------------------------------------------------------*/
 static gb_fusion2_layout it5702_36_device =
@@ -4970,7 +5198,7 @@ static const gb_fusion2_device x670e_aor_mstr_device =
 |                                                               |
 |    Zone "D_LED1"                                   : Linear   |
 |    Zone "D_LED2"                                   : Linear   |
-|    Zone "IO Cover"                                 : Single   |
+|    Zone "I/O Cover"                                : Single   |
 |    Zone "LED_C1"                                   : Single   |
 |    Zone "Board Accent (Right Side, Top)"           : Single   |
 |    Zone "Board Accent (Right Side, Top Middle)"    : Single   |
@@ -5011,7 +5239,7 @@ static const gb_fusion2_device b660_aor_mstr_ddr4_device =
 static const gb_fusion2_device b760_aor_mstr_ddr4_device =
 {
     &it5702_37_device,
-    0x094001DF,
+    0x095001DF,
     0,
     "B760 AORUS MASTER DDR4",
 };
@@ -5056,12 +5284,20 @@ static const gb_fusion2_device z690_aor_elite_ddr4_device =
     "Z690 AORUS ELITE DDR4",
 };
 
+static const gb_fusion2_device z690_aor_elite_ddr4_v2_device =
+{
+    &it5702_37_device,
+    0x016001DF,
+    0,
+    "Z690 AORUS ELITE DDR4 V2",
+};
+
 /*-------------------------------------------------------------*\
-|  Layout 39   048D:5702                                        |
+|  Layout 38   048D:5702                                        |
 |                                                               |
 |    Zone "D_LED1"                                   : Linear   |
 |    Zone "D_LED2"                                   : Linear   |
-|    Zone "IO Cover"                                 : Single   |
+|    Zone "I/O Cover"                                : Single   |
 |    Zone "LED_C1"                                   : Single   |
 |    Zone "LED_CPU"                                  : Single   |
 |    Zone "PCI-E Accent"                             : Single   |
@@ -5164,9 +5400,9 @@ static const gb_fusion2_device x570s_aor_pro_ax_device =
 };
 
 /*-------------------------------------------------------------*\
-|  Layout 40   048D:5702                                        |
+|  Layout 39   048D:5702                                        |
 |                                                               |
-|    Zone "IO Cover"                                 : Single   |
+|    Zone "I/O Cover"                                : Single   |
 \*-------------------------------------------------------------*/
 static gb_fusion2_layout it5702_39_device =
 {
@@ -5184,12 +5420,12 @@ static gb_fusion2_layout it5702_39_device =
     nullptr,
 };
 
-static const gb_fusion2_device z790_aor_mstr_x_2_device =
+static const gb_fusion2_device x670_aor_xtrm_2_device =
 {
     &it5702_39_device,
-    0x123001DF,
+    0x023001DF,
     1,
-    "Z790 AORUS MASTER X",
+    "X670E AORUS XTREME",
 };
 
 static const gb_fusion2_device z790_aor_mstr_2_device =
@@ -5200,16 +5436,16 @@ static const gb_fusion2_device z790_aor_mstr_2_device =
     "Z790 AORUS MASTER",
 };
 
-static const gb_fusion2_device x670_aor_xtrm_2_device =
+static const gb_fusion2_device z790_aor_mstr_x_2_device =
 {
     &it5702_39_device,
-    0x023001DF,
+    0x123001DF,
     1,
-    "X670E AORUS XTREME",
+    "Z790 AORUS MASTER X",
 };
 
 /*-------------------------------------------------------------*\
-|  Layout 41   048D:5702                                        |
+|  Layout 40   048D:5702                                        |
 |                                                               |
 |    Zone "Chipset Accent"                           : Single   |
 \*-------------------------------------------------------------*/
@@ -5246,14 +5482,14 @@ static const gb_fusion2_device z790_aor_xtrm_x_2_device =
 };
 
 /*-------------------------------------------------------------*\
-|  Layout 42   048D:5702                                        |
+|  Layout 41   048D:5702                                        |
 |                                                               |
-|    Zone "IO Cover"                                 : Single   |
+|    Zone "I/O Cover"                                : Single   |
 |    Zone "LED_CPU"                                  : Single   |
 \*-------------------------------------------------------------*/
 static gb_fusion2_layout it5702_41_device =
 {
-    &common_chip_acc_3_zone,
+    &common_io_cov_1_zone,
     &common_led_cpu_8_zone,
     nullptr,
     nullptr,
@@ -5276,15 +5512,15 @@ static const gb_fusion2_device z690_aor_xtrm_waterforce_2_device =
 };
 
 /*-------------------------------------------------------------*\
-|  Layout 43   048D:5702                                        |
+|  Layout 42   048D:5702                                        |
 |                                                               |
-|    Zone "IO Cover"                                 : Single   |
+|    Zone "I/O Cover"                                : Single   |
 |    Zone "Chipset Accent"                           : Single   |
 |    Zone "LED_CPU"                                  : Single   |
 \*-------------------------------------------------------------*/
 static gb_fusion2_layout it5702_42_device =
 {
-    &common_chip_acc_3_zone,
+    &common_io_cov_1_zone,
     &common_chip_acc_3_zone,
     &common_led_cpu_8_zone,
     nullptr,
@@ -5311,7 +5547,7 @@ static const gb_fusion2_device z490_aor_xtrm_waterforce_2_device =
     &it5702_42_device,
     0x029001DF,
     1,
-    "Z490 AORUS XTREME WATERFORCE",
+    "Z490 AORUS XTREME WF",
 };
 
 static const gb_fusion2_device z590_aor_xtrm_waterforce_2_device =
@@ -5319,20 +5555,20 @@ static const gb_fusion2_device z590_aor_xtrm_waterforce_2_device =
     &it5702_42_device,
     0x029001DF,
     1,
-    "Z590 AORUS XTREME WATERFORCE",
+    "Z590 AORUS XTREME WB",
 };
 
 /*-------------------------------------------------------------*\
-|  Layout 44   048D:5702                                        |
+|  Layout 43   048D:5702                                        |
 |                                                               |
-|    Zone "IO Cover"                                 : Single   |
+|    Zone "I/O Cover"                                : Single   |
 |    Zone "Chipset Accent"                           : Single   |
 |    Zone "RAM Cover"                                : Single   |
 |    Zone "LED_CPU"                                  : Single   |
 \*-------------------------------------------------------------*/
 static gb_fusion2_layout it5702_43_device =
 {
-    &common_chip_acc_3_zone,
+    &common_io_cov_1_zone,
     &common_chip_acc_3_zone,
     &common_ram_cov_4_zone,
     &common_led_cpu_8_zone,
@@ -5355,14 +5591,14 @@ static const gb_fusion2_device z690_aor_xtrm_2_device =
 };
 
 /*-------------------------------------------------------------*\
-|  Layout 45   048D:5702                                        |
+|  Layout 44   048D:5702                                        |
 |                                                               |
 |    Zone "D_LED1"                                   : Linear   |
 |    Zone "D_LED2"                                   : Linear   |
-|    Zone "IO Cover (Top)"                           : Single   |
+|    Zone "I/O Cover (Top)"                          : Single   |
 |    Zone "LED_C1"                                   : Single   |
 |    Zone "Chipset Accent"                           : Single   |
-|    Zone "IO Cover (Bottom)"                        : Single   |
+|    Zone "I/O Cover (Bottom)"                       : Single   |
 |    Zone "LED_C2"                                   : Single   |
 \*-------------------------------------------------------------*/
 static gb_fusion2_layout it5702_44_device =
@@ -5390,7 +5626,7 @@ static const gb_fusion2_device z690_aor_mstr_device =
 };
 
 /*-------------------------------------------------------------*\
-|  Layout 46   048D:5702                                        |
+|  Layout 45   048D:5702                                        |
 |                                                               |
 |    Zone "D_LED1"                                   : Linear   |
 |    Zone "D_LED2"                                   : Linear   |
@@ -5440,7 +5676,7 @@ static const gb_fusion2_device x570s_gmg_x_device =
 };
 
 /*-------------------------------------------------------------*\
-|  Layout 47   048D:5702                                        |
+|  Layout 46   048D:5702                                        |
 |                                                               |
 |    Zone "D_LED1"                                   : Linear   |
 |    Zone "D_LED2"                                   : Linear   |
@@ -5663,7 +5899,7 @@ static const gb_fusion2_device x870i_aor_pro_ice_5711_device =
 |                                                               |
 |    Zone "ARGB_V2_1"                                : Linear   |
 |    Zone "ARGB_V2_2"                                : Linear   |
-|    Zone "IO Cover"                                 : Single   |
+|    Zone "I/O Cover"                                : Single   |
 \*-------------------------------------------------------------*/
 static gb_fusion2_layout it5711_4_device =
 {
@@ -5711,6 +5947,126 @@ static gb_fusion2_layout it5711_5_device =
     nullptr,
     nullptr,
     nullptr,
+};
+
+static const gb_fusion2_device a520m_h_argb_5711_device =
+{
+    &it5711_5_device,
+    0x0810005F,
+    0,
+    "A520M H ARGB",
+};
+
+static const gb_fusion2_device b450m_d3hp_5711_device =
+{
+    &it5711_5_device,
+    0x2810005F,
+    0,
+    "B450M D3HP",
+};
+
+static const gb_fusion2_device b450m_d3hp_wifi6e_5711_device =
+{
+    &it5711_5_device,
+    0x2810005F,
+    0,
+    "B450M D3HP WIFI6E",
+};
+
+static const gb_fusion2_device b450m_h_argb_5711_device =
+{
+    &it5711_5_device,
+    0x2810005F,
+    0,
+    "B450M H ARGB",
+};
+
+static const gb_fusion2_device b550_x_eagle_5711_device =
+{
+    &it5711_5_device,
+    0x0940005F,
+    0,
+    "B550 X EAGLE",
+};
+
+static const gb_fusion2_device b550_x_eagle_wifi6e_5711_device =
+{
+    &it5711_5_device,
+    0x0940005F,
+    0,
+    "B550 X EAGLE WIFI6E",
+};
+
+static const gb_fusion2_device b550_x_gmg_5711_device =
+{
+    &it5711_5_device,
+    0x0940005F,
+    0,
+    "B550 X GAMING",
+};
+
+static const gb_fusion2_device b550_x_gmg_wifi7_5711_device =
+{
+    &it5711_5_device,
+    0x0940005F,
+    0,
+    "B550 X GAMING WIFI7",
+};
+
+static const gb_fusion2_device b550m_c_5711_device =
+{
+    &it5711_5_device,
+    0x0830005F,
+    0,
+    "B550M C",
+};
+
+static const gb_fusion2_device b550m_gmg_x_5711_device =
+{
+    &it5711_5_device,
+    0x0830005F,
+    0,
+    "B550M GAMING X",
+};
+
+static const gb_fusion2_device b550m_gmg_x_wifi6e_5711_device =
+{
+    &it5711_5_device,
+    0x0830005F,
+    0,
+    "B550M GAMING X WIFI6E",
+};
+
+static const gb_fusion2_device b550m_h_argb_5711_device =
+{
+    &it5711_5_device,
+    0x0810005F,
+    0,
+    "B550M H ARGB",
+};
+
+static const gb_fusion2_device b550m_x_aor_elite_5711_device =
+{
+    &it5711_5_device,
+    0x0830005F,
+    0,
+    "B550M X AORUS ELITE",
+};
+
+static const gb_fusion2_device b550m_x_aor_elite_wifi7_5711_device =
+{
+    &it5711_5_device,
+    0x0830005F,
+    0,
+    "B550M X AORUS ELITE WIFI7",
+};
+
+static const gb_fusion2_device b650e_eagle_5711_device =
+{
+    &it5711_5_device,
+    0x3130005F,
+    0,
+    "B650E EAGLE",
 };
 
 static const gb_fusion2_device b650e_eagle_wifi6e_5711_device =
@@ -5993,20 +6349,20 @@ static const gb_fusion2_device b850m_force_v2_5711_device =
     "B850M FORCE V2",
 };
 
+static const gb_fusion2_device b850m_force_wifi6e_v2_5711_device =
+{
+    &it5711_5_device,
+    0x0830005F,
+    0,
+    "B850M FORCE WF6E V2",
+};
+
 static const gb_fusion2_device b850m_force_wifi6e_5711_device =
 {
     &it5711_5_device,
     0x0830005F,
     0,
     "B850M FORCE WIFI6E",
-};
-
-static const gb_fusion2_device b850m_force_wifi6e_v2_5711_device =
-{
-    &it5711_5_device,
-    0x0830005F,
-    0,
-    "B850M FORCE WIFI6E V2",
 };
 
 static const gb_fusion2_device b860_ds3h_5711_device =
@@ -6041,22 +6397,6 @@ static const gb_fusion2_device b860m_gmg_x_wifi6e_5711_device =
     "B860M GAMING X WIFI6E",
 };
 
-static const gb_fusion2_device x870_aor_tachyon_ice_5711_device =
-{
-    &it5711_5_device,
-    0x0230005F,
-    0,
-    "X870 AORUS TACHYON ICE",
-};
-
-static const gb_fusion2_device x870_gaming_wifi6_5711_device =
-{
-    &it5711_5_device,
-    0x0230005F,
-    0,
-    "X870 GAMING WIFI6",
-};
-
 static const gb_fusion2_device trx50_ai_top_5711_device =
 {
     &it5711_5_device,
@@ -6079,6 +6419,30 @@ static const gb_fusion2_device w880_ai_top_5711_device =
     0x1110005F,
     0,
     "W880 AI TOP",
+};
+
+static const gb_fusion2_device x870_aor_tachyon_ice_5711_device =
+{
+    &it5711_5_device,
+    0x0230005F,
+    0,
+    "X870 AORUS TACHYON ICE",
+};
+
+static const gb_fusion2_device x870_gmg_wifi6_5711_device =
+{
+    &it5711_5_device,
+    0x0230005F,
+    0,
+    "X870 GAMING WIFI6",
+};
+
+static const gb_fusion2_device x870_gmg_wifi7_5711_device =
+{
+    &it5711_5_device,
+    0x0230005F,
+    0,
+    "X870 GAMING WIFI7",
 };
 
 static const gb_fusion2_device z890_aero_d_5711_device =
@@ -6223,6 +6587,14 @@ static const gb_fusion2_device b760m_gmg_wifi6_plus_gen5_5711_device =
     0x2010005F,
     0,
     "B760M GAMING WIFI6 PLUS GEN5",
+};
+
+static const gb_fusion2_device b760m_gmg_wifi6e_ddr4_gen5_5711_device =
+{
+    &it5711_6_device,
+    0x2010005F,
+    0,
+    "B760M GAMING WIFI6E DDR4 GEN5",
 };
 
 static const gb_fusion2_device b760m_gmg_wifi6e_gen5_5711_device =
@@ -6395,6 +6767,14 @@ static gb_fusion2_layout it5711_9_device =
     nullptr,
 };
 
+static const gb_fusion2_device b760m_aor_ari_wifi6e_ddr4_5711_device =
+{
+    &it5711_9_device,
+    0x2030015F,
+    0,
+    "B760M AORUS ARI WIFI6E DDR4",
+};
+
 static const gb_fusion2_device b760m_aor_elite_ddr4_gen5_5711_device =
 {
     &it5711_9_device,
@@ -6416,7 +6796,7 @@ static const gb_fusion2_device b760m_aor_elite_wifi6e_ddr4_gen5_5711_device =
     &it5711_9_device,
     0x2030015F,
     0,
-    "B760M AORUS ELITE WIFI6E DDR4 GEN5",
+    "B760M AORUS ELITE WIFI6E D4 GEN5",
 };
 
 static const gb_fusion2_device b760m_aor_elite_wifi6e_gen5_5711_device =
@@ -6635,7 +7015,7 @@ static const gb_fusion2_device x870e_eagle_x3d_wifi7_5711_device =
 |    Zone "ARGB_V2_2"                                : Linear   |
 |    Zone "ARGB_V2_3"                                : Linear   |
 |    Zone "LED_C"                                    : Single   |
-|    Zone "IO Cover"                                 : Single   |
+|    Zone "I/O Cover"                                : Single   |
 |    Zone "Chipset Accent"                           : Single   |
 \*-------------------------------------------------------------*/
 static gb_fusion2_layout it5711_11_device =
@@ -6662,6 +7042,14 @@ static const gb_fusion2_device b650e_aor_stealth_ice_5711_device =
     "B650E AORUS STEALTH ICE",
 };
 
+static const gb_fusion2_device b850_aor_elite_x3d_5711_device =
+{
+    &it5711_11_device,
+    0x096001DF,
+    0,
+    "B850 AORUS ELITE X3D",
+};
+
 static const gb_fusion2_device b850_aor_elite_p_ice_5711_device =
 {
     &it5711_11_device,
@@ -6670,12 +7058,12 @@ static const gb_fusion2_device b850_aor_elite_p_ice_5711_device =
     "B850 AORUS ELITE-P ICE",
 };
 
-static const gb_fusion2_device b850_aor_elite_x3d_5711_device =
+static const gb_fusion2_device x870_aor_infinity_5711_device =
 {
     &it5711_11_device,
-    0x096001DF,
+    0x02A001DF,
     0,
-    "B850 AORUS ELITE X3D",
+    "X870 AORUS INFINITY",
 };
 
 static const gb_fusion2_device x870e_aero_x3d_drk_wood_5711_device =
@@ -6750,7 +7138,7 @@ static const gb_fusion2_device x870e_aor_pro_x3d_ice_5711_device =
 |    Zone "ARGB_V2_3"                                : Linear   |
 |    Zone "Chipset Accent"                           : Single   |
 |    Zone "LED_C"                                    : Single   |
-|    Zone "IO Cover"                                 : Single   |
+|    Zone "I/O Cover"                                : Single   |
 \*-------------------------------------------------------------*/
 static gb_fusion2_layout it5711_12_device =
 {
@@ -6919,11 +7307,47 @@ static const gb_fusion2_device z890m_aor_elite_wifi7_ice_5711_device =
 |    Zone "ARGB_V2_2"                                : Linear   |
 |    Zone "ARGB_V2_3"                                : Linear   |
 |    Zone "ARGB_V2_4"                                : Linear   |
+|    Zone "Chipset Accent"                           : Single   |
 |    Zone "LED_C"                                    : Single   |
-|    Zone "IO Cover"                                 : Single   |
+|    Zone "I/O Cover"                                : Single   |
+\*-------------------------------------------------------------*/
+
+static gb_fusion2_layout it5711_13_device =
+{
+    &common_argb_v2_1_zone,
+    &common_argb_v2_2_zone,
+    &common_argb_v2_3_zone,
+    &common_argb_v2_4_zone,
+    &common_chip_acc_3_zone,
+    &common_led_c_5_zone,
+    &common_io_cov_10_zone,
+    nullptr,
+    nullptr,
+    nullptr,
+    nullptr,
+    nullptr,
+};
+
+static const gb_fusion2_device z890_aor_mstr_5711_device =
+{
+    &it5711_13_device,
+    0x015001DF,
+    0,
+    "Z890 AORUS MASTER",
+};
+
+/*-------------------------------------------------------------*\
+|  Layout 14   048D:5711                                        |
+|                                                               |
+|    Zone "ARGB_V2_1"                                : Linear   |
+|    Zone "ARGB_V2_2"                                : Linear   |
+|    Zone "ARGB_V2_3"                                : Linear   |
+|    Zone "ARGB_V2_4"                                : Linear   |
+|    Zone "LED_C"                                    : Single   |
+|    Zone "I/O Cover"                                : Single   |
 |    Zone "Chipset Accent"                           : Single   |
 \*-------------------------------------------------------------*/
-static gb_fusion2_layout it5711_13_device =
+static gb_fusion2_layout it5711_14_device =
 {
     &common_argb_v2_1_zone,
     &common_argb_v2_2_zone,
@@ -6941,7 +7365,7 @@ static gb_fusion2_layout it5711_13_device =
 
 static const gb_fusion2_device x870e_aor_mstr_5711_device =
 {
-    &it5711_13_device,
+    &it5711_14_device,
     0x017001DF,
     0,
     "X870E AORUS MASTER",
@@ -6949,7 +7373,7 @@ static const gb_fusion2_device x870e_aor_mstr_5711_device =
 
 static const gb_fusion2_device x870e_aor_mstr_x3d_5711_device =
 {
-    &it5711_13_device,
+    &it5711_14_device,
     0x017001DF,
     0,
     "X870E AORUS MASTER X3D",
@@ -6957,7 +7381,7 @@ static const gb_fusion2_device x870e_aor_mstr_x3d_5711_device =
 
 static const gb_fusion2_device x870e_aor_mstr_x3d_ice_5711_device =
 {
-    &it5711_13_device,
+    &it5711_14_device,
     0x017001DF,
     0,
     "X870E AORUS MASTER X3D ICE",
@@ -6965,30 +7389,30 @@ static const gb_fusion2_device x870e_aor_mstr_x3d_ice_5711_device =
 
 static const gb_fusion2_device z890_aor_mstr_ai_top_5711_device =
 {
-    &it5711_13_device,
+    &it5711_14_device,
     0x026001DF,
     0,
     "Z890 AORUS MASTER AI TOP",
 };
 
 /*-------------------------------------------------------------*\
-|  Layout 14   048D:5711                                        |
+|  Layout 15   048D:5711                                        |
 |                                                               |
 |    Zone "ARGB_V2_1"                                : Linear   |
 |    Zone "ARGB_V2_2"                                : Linear   |
 |    Zone "ARGB_V2_3"                                : Linear   |
+|    Zone "WIFI Antenna"                             : Linear   |
 |    Zone "LED_C"                                    : Single   |
-|    Zone "WIFI Antenna"                             : Single   |
-|    Zone "IO Cover"                                 : Single   |
+|    Zone "I/O Cover"                                : Single   |
 |    Zone "Chipset Accent"                           : Single   |
 \*-------------------------------------------------------------*/
-static gb_fusion2_layout it5711_14_device =
+static gb_fusion2_layout it5711_15_device =
 {
     &common_argb_v2_1_zone,
     &common_argb_v2_2_zone,
     &common_argb_v2_3_zone,
-    &common_led_c_5_zone,
     &common_wifi_ant_9_zone,
+    &common_led_c_5_zone,
     &common_io_cov_10_zone,
     &common_chip_acc_11_zone,
     nullptr,
@@ -7000,14 +7424,14 @@ static gb_fusion2_layout it5711_14_device =
 
 static const gb_fusion2_device x870e_aor_xtrm_ai_top_5711_device =
 {
-    &it5711_14_device,
+    &it5711_15_device,
     0x028001DF,
     0,
     "X870E AORUS XTREME AI TOP",
 };
 
 /*-------------------------------------------------------------*\
-|  Layout 15   048D:5711                                        |
+|  Layout 16   048D:5711                                        |
 |                                                               |
 |    Zone "ARGB_V2_1"                                : Linear   |
 |    Zone "ARGB_V2_2"                                : Linear   |
@@ -7015,9 +7439,9 @@ static const gb_fusion2_device x870e_aor_xtrm_ai_top_5711_device =
 |    Zone "Game On LED"                              : Single   |
 |    Zone "Chipset Accent"                           : Single   |
 |    Zone "LED_C"                                    : Single   |
-|    Zone "IO Cover"                                 : Single   |
+|    Zone "I/O Cover"                                : Single   |
 \*-------------------------------------------------------------*/
-static gb_fusion2_layout it5711_15_device =
+static gb_fusion2_layout it5711_16_device =
 {
     &common_argb_v2_1_zone,
     &common_argb_v2_2_zone,
@@ -7035,7 +7459,7 @@ static gb_fusion2_layout it5711_15_device =
 
 static const gb_fusion2_device z890_eagle_5711_device =
 {
-    &it5711_15_device,
+    &it5711_16_device,
     0x014001DF,
     0,
     "Z890 EAGLE",
@@ -7043,7 +7467,7 @@ static const gb_fusion2_device z890_eagle_5711_device =
 
 static const gb_fusion2_device z890_eagle_wifi7_5711_device =
 {
-    &it5711_15_device,
+    &it5711_16_device,
     0x014001DF,
     0,
     "Z890 EAGLE WIFI7",
@@ -7051,30 +7475,30 @@ static const gb_fusion2_device z890_eagle_wifi7_5711_device =
 
 static const gb_fusion2_device z890_gmg_x_wifi7_5711_device =
 {
-    &it5711_15_device,
+    &it5711_16_device,
     0x014001DF,
     0,
     "Z890 GAMING X WIFI7",
 };
 
 /*-------------------------------------------------------------*\
-|  Layout 16   048D:5711                                        |
+|  Layout 17   048D:5711                                        |
 |                                                               |
 |    Zone "ARGB_V2_1"                                : Linear   |
 |    Zone "ARGB_V2_2"                                : Linear   |
 |    Zone "ARGB_V2_3"                                : Linear   |
 |    Zone "ARGB_V2_4"                                : Linear   |
+|    Zone "WIFI Antenna"                             : Linear   |
 |    Zone "LED_C"                                    : Single   |
-|    Zone "WIFI Antenna"                             : Single   |
 \*-------------------------------------------------------------*/
-static gb_fusion2_layout it5711_16_device =
+static gb_fusion2_layout it5711_17_device =
 {
     &common_argb_v2_1_zone,
     &common_argb_v2_2_zone,
     &common_argb_v2_3_zone,
     &common_argb_v2_4_zone,
-    &common_led_c_5_zone,
     &common_wifi_ant_11_zone,
+    &common_led_c_5_zone,
     nullptr,
     nullptr,
     nullptr,
@@ -7085,32 +7509,32 @@ static gb_fusion2_layout it5711_16_device =
 
 static const gb_fusion2_device x870e_aor_xtrm_x3d_ai_top_5711_device =
 {
-    &it5711_16_device,
+    &it5711_17_device,
     0x029001DF,
     0,
     "X870E AORUS XTREME X3D AI TOP",
 };
 
 /*-------------------------------------------------------------*\
-|  Layout 17   048D:5711                                        |
+|  Layout 18   048D:5711                                        |
 |                                                               |
 |    Zone "ARGB_V2_1"                                : Linear   |
 |    Zone "ARGB_V2_2"                                : Linear   |
 |    Zone "ARGB_V2_3"                                : Linear   |
 |    Zone "ARGB_V2_4"                                : Linear   |
+|    Zone "WIFI Antenna"                             : Linear   |
 |    Zone "LED_C"                                    : Single   |
-|    Zone "IO Cover"                                 : Single   |
-|    Zone "WIFI Antenna"                             : Single   |
+|    Zone "I/O Cover"                                : Single   |
 \*-------------------------------------------------------------*/
-static gb_fusion2_layout it5711_17_device =
+static gb_fusion2_layout it5711_18_device =
 {
     &common_argb_v2_1_zone,
     &common_argb_v2_2_zone,
     &common_argb_v2_3_zone,
     &common_argb_v2_4_zone,
+    &common_wifi_ant_11_zone,
     &common_led_c_5_zone,
     &common_io_cov_10_zone,
-    &common_wifi_ant_11_zone,
     nullptr,
     nullptr,
     nullptr,
@@ -7120,20 +7544,20 @@ static gb_fusion2_layout it5711_17_device =
 
 static const gb_fusion2_device z890_aor_xtrm_ai_top_5711_device =
 {
-    &it5711_17_device,
+    &it5711_18_device,
     0x027001DF,
     0,
     "Z890 AORUS XTREME AI TOP",
 };
 
 /*-------------------------------------------------------------*\
-|  Layout 18   048D:5711                                        |
+|  Layout 19   048D:5711                                        |
 |                                                               |
 |    Zone "Chipset Accent"                           : Linear   |
 |    Zone "RAM Cover"                                : Linear   |
 |    Zone "SSD Cover"                                : Linear   |
 \*-------------------------------------------------------------*/
-static gb_fusion2_layout it5711_18_device =
+static gb_fusion2_layout it5711_19_device =
 {
     &common_chip_acc_6_zone,
     &common_ram_cov_7_zone,
@@ -7151,20 +7575,20 @@ static gb_fusion2_layout it5711_18_device =
 
 static const gb_fusion2_device x870e_aor_xtrm_ai_x3d_top_5711_device =
 {
-    &it5711_18_device,
+    &it5711_19_device,
     0x029001DF,
     1,
     "X870E AORUS XTREME X3D AI TOP",
 };
 
 /*-------------------------------------------------------------*\
-|  Layout 19   048D:5711                                        |
+|  Layout 20   048D:5711                                        |
 |                                                               |
-|    Zone "Chipset Accent"                           : Single   |
-|    Zone "SSD Cover"                                : Single   |
-|    Zone "RAM Cover"                                : Single   |
+|    Zone "Chipset Accent"                           : Linear   |
+|    Zone "SSD Cover"                                : Linear   |
+|    Zone "RAM Cover"                                : Linear   |
 \*-------------------------------------------------------------*/
-static gb_fusion2_layout it5711_19_device =
+static gb_fusion2_layout it5711_20_device =
 {
     &common_chip_acc_6_zone,
     &common_ssd_cov_7_zone,
@@ -7182,22 +7606,22 @@ static gb_fusion2_layout it5711_19_device =
 
 static const gb_fusion2_device z890_aor_xtrm_ai_top_2_5711_device =
 {
-    &it5711_19_device,
+    &it5711_20_device,
     0x027001DF,
     1,
     "Z890 AORUS XTREME AI TOP",
 };
 
 /*-------------------------------------------------------------*\
-|  Layout 20   048D:5711                                        |
+|  Layout 21   048D:5711                                        |
 |                                                               |
 |    Zone "ARGB_V2_1"                                : Linear   |
 |    Zone "ARGB_V2_2"                                : Linear   |
 |    Zone "ARGB_V2_3"                                : Linear   |
 |    Zone "LED_C"                                    : Single   |
-|    Zone "# Teamp Up, Fight On Logo"                : Single   |
+|    Zone "# Team Up, Fight On Logo"                 : Single   |
 \*-------------------------------------------------------------*/
-static gb_fusion2_layout it5711_20_device =
+static gb_fusion2_layout it5711_21_device =
 {
     &common_argb_v2_1_zone,
     &common_argb_v2_2_zone,
@@ -7215,7 +7639,7 @@ static gb_fusion2_layout it5711_20_device =
 
 static const gb_fusion2_device x870_aor_stealth_5711_device =
 {
-    &it5711_20_device,
+    &it5711_21_device,
     0x015001DF,
     0,
     "X870 AORUS STEALTH",
@@ -7223,14 +7647,14 @@ static const gb_fusion2_device x870_aor_stealth_5711_device =
 
 static const gb_fusion2_device x870_aor_stealth_ice_5711_device =
 {
-    &it5711_20_device,
+    &it5711_21_device,
     0x015001DF,
     0,
     "X870 AORUS STEALTH ICE",
 };
 
 /*-------------------------------------------------------------*\
-|  Layout 21   048D:5711                                        |
+|  Layout 22   048D:5711                                        |
 |                                                               |
 |    Zone "ARGB_V2_1"                                : Linear   |
 |    Zone "ARGB_V2_2"                                : Linear   |
@@ -7238,7 +7662,7 @@ static const gb_fusion2_device x870_aor_stealth_ice_5711_device =
 |    Zone "LED_C"                                    : Single   |
 |    Zone "RAM Accent"                               : Single   |
 \*-------------------------------------------------------------*/
-static gb_fusion2_layout it5711_21_device =
+static gb_fusion2_layout it5711_22_device =
 {
     &common_argb_v2_1_zone,
     &common_argb_v2_2_zone,
@@ -7256,7 +7680,7 @@ static gb_fusion2_layout it5711_21_device =
 
 static const gb_fusion2_device b850m_aor_stealth_5711_device =
 {
-    &it5711_21_device,
+    &it5711_22_device,
     0x087001DF,
     0,
     "B850M AORUS STEALTH",
@@ -7264,37 +7688,53 @@ static const gb_fusion2_device b850m_aor_stealth_5711_device =
 
 static const gb_fusion2_device b850m_aor_stealth_ice_5711_device =
 {
-    &it5711_21_device,
+    &it5711_22_device,
     0x087001DF,
     0,
     "B850M AORUS STEALTH ICE",
 };
 
 /*-------------------------------------------------------------------------*\
-|  DEVICE MASTER LIST                                                       |
-\*-------------------------------------------------------------------------*/
-const gb_fusion2_device* gb_fusion2_device_list_data[] =
-{
-/*-------------------------------------------------------------------------*\
 |  Generic Layout (Used when no match found)                                |
 \*-------------------------------------------------------------------------*/
+enum
+{
+    GENERIC_IT8297,
+    GENERIC_IT8297_MCU1,
+    GENERIC_IT8950,
+    GENERIC_IT5711,
+    GENERIC_IT5711_MCU1,
+    GENERIC_GC_USB,
+};
+
+static const gb_fusion2_device* const gb_fusion2_generic_devices[] =
+{
     &generic_it8297_device,
     &generic_it8297_2_device,
     &generic_it8950_device,
     &generic_it5711_device,
     &generic_it5711_2_device,
     &generic_gc_usb_device,
+};
 
 /*-----------------------------------------------------------------*\
 |  IT8297 Devices                                                   |
 \*-----------------------------------------------------------------*/
+static const gb_fusion2_device* const gb_fusion2_it8297_devices[] =
+{
+    &b365_ds3h_wifi_device,
     &b450_gmg_x_device,
     &b450m_ds3h_wifi_8297_device,
-    &trx40_aor_designare_device,
+    &c621_aor_xtrm_device,
     &trx40_aor_master_device,
     &trx40_aor_pro_wifi_device,
-    &trx40_aor_xtrm_2_device,
     &trx40_aor_xtrm_device,
+    &trx40_aor_xtrm_2_device,
+    &trx40_aor_designare_device,
+    &x299_aor_mstr_device,
+    &x299x_aor_mstr_device,
+    &x299x_aor_xtrm_wf_device,
+    &x299x_designaire_10g_device,
     &x570_aor_elite_device,
     &x570_aor_elite_wifi_device,
     &x570_aor_mstr_device,
@@ -7311,22 +7751,16 @@ const gb_fusion2_device* gb_fusion2_device_list_data[] =
     &z390_aor_pro_wifi_device,
     &z390_aor_ultra_device,
     &z390_aor_xtrm_device,
-    &z390_aor_xtrm_wtr_force_5g_device,
     &z390_aor_xtrm_wtr_force_device,
+    &z390_aor_xtrm_wtr_force_5g_device,
     &z390_i_aor_pro_wifi_device,
+};
 
 /*-----------------------------------------------------------------*\
-|  IT8950 Devices                                                   |
+|  IT8950 Devices (including Super I/O hybrids)                     |
 \*-----------------------------------------------------------------*/
-    &h810m_gmg_wifi6_device,
-    &h810m_h_device,
-    &h810m_h_gen5_device,
-    &h810m_s2h_device,
-    &h810m_s2h_gen5_device,
-
-/*-----------------------------------------------------------------*\
-|  IT8950 + Super I/O Hybrid Devices                                |
-\*-----------------------------------------------------------------*/
+static const gb_fusion2_device* const gb_fusion2_it8950_devices[] =
+{
     &b860m_d_device,
     &b860m_d3hp_device,
     &b860m_e_device,
@@ -7335,11 +7769,20 @@ const gb_fusion2_device* gb_fusion2_device_list_data[] =
     &b860m_k_device,
     &b860m_k_gen5_device,
     &h810m_d2hx_si_gen5_device,
+    &h810m_gmg_wifi6_device,
+    &h810m_gmg_wifi6_gen5_device,
+    &h810m_h_device,
+    &h810m_h_gen5_device,
+    &h810m_s2h_device,
+    &h810m_s2h_gen5_device,
     &z890m_gmg_x_device,
+};
 
 /*-----------------------------------------------------------------*\
 |  IT5702 Devices                                                   |
 \*-----------------------------------------------------------------*/
+static const gb_fusion2_device* const gb_fusion2_it5702_devices[] =
+{
     &a520_aor_elite_device,
     &a520i_ac_device,
     &a520m_aor_elite_device,
@@ -7348,7 +7791,7 @@ const gb_fusion2_device* gb_fusion2_device_list_data[] =
     &a520m_h_device,
     &a520m_s2h_device,
     &a620i_ax_device,
-    &a620m_c_device,
+    &a620m_c_y1_device,
     &a620m_ds3h_device,
     &a620m_ds3h_2_device,
     &a620m_gmg_x_device,
@@ -7380,10 +7823,11 @@ const gb_fusion2_device* gb_fusion2_device_list_data[] =
     &b550_eagle_wifi6_device,
     &b550_gmg_x_device,
     &b550_gmg_x_v2_device,
-    &b550_vision_d_device,
-    &b550_vision_dp_device,
     &b550_ud_ac_device,
     &b550_ud_ac_y1_device,
+    &b550_ud_wifi6e_device,
+    &b550_vision_d_device,
+    &b550_vision_dp_device,
     &b550i_aor_pro_ax_device,
     &b550m_aor_elite_device,
     &b550m_aor_elite_ax_device,
@@ -7410,6 +7854,7 @@ const gb_fusion2_device* gb_fusion2_device_list_data[] =
     &b560m_ds3h_device,
     &b560m_ds3h_ac_device,
     &b560m_ds3h_plus_device,
+    &b560m_ds3h_v2_device,
     &b560m_gmg_hd_device,
     &b560m_h_device,
     &b560m_pwr_device,
@@ -7419,7 +7864,6 @@ const gb_fusion2_device* gb_fusion2_device_list_data[] =
     &b650_aor_elite_ax_ice_device,
     &b650_aor_elite_ax_v2_device,
     &b650_aor_elite_v2_device,
-    &b650_aor_elite_x_ax_ice_device,
     &b650_aor_pro_ax_device,
     &b650_eagle_device,
     &b650_eagle_ax_device,
@@ -7428,6 +7872,7 @@ const gb_fusion2_device* gb_fusion2_device_list_data[] =
     &b650_gmg_x_ax_v2_device,
     &b650_ud_ac_device,
     &b650_ud_ax_device,
+    &b650_aor_elite_x_ax_ice_device,
     &b650e_aor_mstr_device,
     &b650e_aor_pro_x_usb4_device,
     &b650e_aor_tachyon_device,
@@ -7437,22 +7882,15 @@ const gb_fusion2_device* gb_fusion2_device_list_data[] =
     &b650m_aor_elite_ax_device,
     &b650m_aor_elite_ax_ice_device,
     &b650m_aor_pro_ax_device,
-    &b650m_c_device,
     &b650m_c_v2_device,
     &b650m_c_v3_device,
+    &b650m_c_device,
     &b650m_d2h_device,
-    &b650m_d2h_ddr4_device,
     &b650m_d2hp_device,
-    &b650m_d3h_ddr4_device,
     &b650m_d3hp_device,
     &b650m_d3hp_ax_device,
     &b650m_ds3h_device,
     &b650m_ds3h_2_device,
-    &b650m_ds3h_ax_ddr4_device,
-    &b650m_ds3h_ddr4_device,
-    &b650m_gmg_ac_device,
-    &b650m_gmg_ac_ddr4_device,
-    &b650m_gmg_ddr4_device,
     &b650m_gmg_plus_wifi_device,
     &b650m_gmg_wifi_device,
     &b650m_gmg_wifi6e_device,
@@ -7461,14 +7899,13 @@ const gb_fusion2_device* gb_fusion2_device_list_data[] =
     &b650m_h_device,
     &b650m_k_device,
     &b650m_k_2_device,
-    &b650m_pwr_ddr4_device,
     &b650m_s2h_device,
     &b660_aor_elite_ax_ddr4_device,
     &b660_aor_elite_ddr4_device,
     &b660_aor_mstr_device,
     &b660_aor_mstr_ddr4_device,
-    &b660_ds3h_ac_device,
     &b660_ds3h_ac_ddr4_device,
+    &b660_ds3h_ac_device,
     &b660_ds3h_ax_ddr4_device,
     &b660_ds3h_ddr4_device,
     &b660_gmg_x_device,
@@ -7481,16 +7918,18 @@ const gb_fusion2_device* gb_fusion2_device_list_data[] =
     &b660m_aor_pro_ax_device,
     &b660m_aor_pro_ax_ddr4_device,
     &b660m_aor_pro_ddr4_device,
+    &b650m_d2h_ddr4_device,
+    &b650m_d3h_ddr4_device,
+    &b650m_ds3h_ax_ddr4_device,
+    &b650m_ds3h_ddr4_device,
+    &b650m_gmg_ac_device,
+    &b650m_gmg_ac_ddr4_device,
+    &b650m_gmg_ddr4_device,
     &b660m_gmg_x_device,
     &b660m_gmg_x_ax_device,
     &b660m_gmg_x_ax_ddr4_device,
     &b660m_gmg_x_ddr4_device,
-    &b690i_aor_ultra_device,
-    &b690i_aor_ultra_ddr4_device,
-    &b690i_aor_ultra_lite_device,
-    &b690i_aor_ultra_lite_ddr4_device,
-    &b690i_aor_ultra_plus_device,
-    &b690i_aor_ultra_plus_ddr4_device,
+    &b650m_pwr_ddr4_device,
     &b760_aor_elite_device,
     &b760_aor_elite_ax_device,
     &b760_aor_elite_ax_ddr4_device,
@@ -7546,7 +7985,6 @@ const gb_fusion2_device* gb_fusion2_device_list_data[] =
     &b760m_h_v2_device,
     &b760m_pwr_device,
     &b760m_pwr_ddr4_device,
-    &b790i_aor_ultra_device,
     &h470_aor_pro_ax_device,
     &h470_hd3_device,
     &h490i_aor_pro_ax_device,
@@ -7565,13 +8003,14 @@ const gb_fusion2_device* gb_fusion2_device_list_data[] =
     &x570s_aor_pro_ax_device,
     &x570s_gmg_x_device,
     &x570si_aor_pro_ax_device,
+    &x570s_ud_device,
     &x670_aor_elite_ax_device,
-    &x670_aor_xtrm_2_device,
     &x670_gmg_x_ax_device,
     &x670_gmg_x_ax_v2_device,
     &x670e_aor_mstr_device,
     &x670e_aor_pro_x_device,
     &x670e_aor_xtrm_device,
+    &x670_aor_xtrm_2_device,
     &z490_aor_elite_device,
     &z490_aor_elite_ac_device,
     &z490_aor_mstr_device,
@@ -7620,6 +8059,8 @@ const gb_fusion2_device* gb_fusion2_device_list_data[] =
     &z690_aor_elite_ax_ddr4_device,
     &z690_aor_elite_ax_ddr4_v2_device,
     &z690_aor_elite_ddr4_device,
+    &z690_aor_elite_ddr4_v2_device,
+    &z690_aor_elite_stealth_device,
     &z690_aor_mstr_device,
     &z690_aor_pro_device,
     &z690_aor_pro_ddr4_device,
@@ -7627,8 +8068,8 @@ const gb_fusion2_device* gb_fusion2_device_list_data[] =
     &z690_aor_ultra_device,
     &z690_aor_xtrm_device,
     &z690_aor_xtrm_2_device,
-    &z690_aor_xtrm_waterforce_device,
     &z690_aor_xtrm_waterforce_2_device,
+    &z690_aor_xtrm_waterforce_device,
     &z690_gmg_x_device,
     &z690_gmg_x_ddr4_device,
     &z690_gmg_x_ddr4_v2_device,
@@ -7640,9 +8081,16 @@ const gb_fusion2_device* gb_fusion2_device_list_data[] =
     &z690_ud_ax_v2_device,
     &z690_ud_ddr4_device,
     &z690_ud_ddr4_v2_device,
+    &b690i_aor_ultra_lite_device,
+    &b690i_aor_ultra_lite_ddr4_device,
+    &b690i_aor_ultra_plus_device,
+    &b690i_aor_ultra_plus_ddr4_device,
+    &b690i_aor_ultra_device,
+    &b690i_aor_ultra_ddr4_device,
     &z690m_aor_elite_ax_ddr4_device,
     &z690m_aor_elite_ddr4_device,
     &z690m_ds3h_ddr4_device,
+    &z790_aor_pro_x_wifi7_device,
     &z790_aero_g_device,
     &z790_aor_elite_device,
     &z790_aor_elite_ax_device,
@@ -7650,22 +8098,21 @@ const gb_fusion2_device* gb_fusion2_device_list_data[] =
     &z790_aor_elite_ax_ice_device,
     &z790_aor_elite_ax_w_device,
     &z790_aor_elite_ddr4_device,
-    &z790_aor_elite_x_device,
     &z790_aor_elite_x_ax_device,
     &z790_aor_elite_x_wifi7_device,
+    &z790_aor_elite_x_device,
     &z790_aor_mstr_device,
     &z790_aor_mstr_2_device,
     &z790_aor_mstr_x_device,
     &z790_aor_mstr_x_2_device,
     &z790_aor_pro_x_device,
-    &z790_aor_pro_x_wifi7_device,
     &z790_aor_tachyon_device,
     &z790_aor_tachyon_x_device,
-    &z790_aor_xtreme_x_device,
-    &z790_aor_xtreme_x_ice_device,
     &z790_aor_xtrm_device,
     &z790_aor_xtrm_2_device,
+    &z790_aor_xtreme_x_device,
     &z790_aor_xtrm_x_2_device,
+    &z790_aor_xtreme_x_ice_device,
     &z790_d_device,
     &z790_d_ac_device,
     &z790_d_ax_device,
@@ -7681,19 +8128,39 @@ const gb_fusion2_device* gb_fusion2_device_list_data[] =
     &z790_ud_device,
     &z790_ud_ac_device,
     &z790_ud_ax_device,
+    &z790_ud_wifi7_device,
+    &b790i_aor_ultra_device,
     &z790m_aor_elite_device,
     &z790m_aor_elite_ax_device,
     &z790m_aor_elite_ax_ice_device,
+};
 
 /*-----------------------------------------------------------------*\
 |  IT5711 Devices                                                   |
 \*-----------------------------------------------------------------*/
+static const gb_fusion2_device* const gb_fusion2_it5711_devices[] =
+{
+    &a520m_h_argb_5711_device,
     &a620i_ax_5711_device,
     &a620m_ds3h_5711_device,
     &a620m_gmg_x_5711_device,
     &a620m_h_5711_device,
     &a620m_s2h_5711_device,
+    &b450m_d3hp_5711_device,
+    &b450m_d3hp_wifi6e_5711_device,
+    &b450m_h_argb_5711_device,
+    &b550_x_eagle_5711_device,
+    &b550_x_eagle_wifi6e_5711_device,
+    &b550_x_gmg_5711_device,
+    &b550_x_gmg_wifi7_5711_device,
+    &b550m_c_5711_device,
+    &b550m_gmg_x_5711_device,
+    &b550m_gmg_x_wifi6e_5711_device,
+    &b550m_h_argb_5711_device,
+    &b550m_x_aor_elite_5711_device,
+    &b550m_x_aor_elite_wifi7_5711_device,
     &b650e_aor_stealth_ice_5711_device,
+    &b650e_eagle_5711_device,
     &b650e_eagle_wifi6e_5711_device,
     &b650em_c_5711_device,
     &b650em_ds3h_wifi6e_5711_device,
@@ -7703,6 +8170,7 @@ const gb_fusion2_device* gb_fusion2_device_list_data[] =
     &b760_gmg_x_ddr4_gen5_5711_device,
     &b760_gmg_x_gen5_5711_device,
     &b760_gmg_x_wifi6e_gen5_5711_device,
+    &b760m_aor_ari_wifi6e_ddr4_5711_device,
     &b760m_aor_elite_ddr4_gen5_5711_device,
     &b760m_aor_elite_gen5_5711_device,
     &b760m_aor_elite_wifi6e_ddr4_gen5_5711_device,
@@ -7714,6 +8182,7 @@ const gb_fusion2_device* gb_fusion2_device_list_data[] =
     &b760m_ds3h_wifi6e_gen5_5711_device,
     &b760m_gmg_ac_ddr4_gen5_5711_device,
     &b760m_gmg_wifi6_plus_gen5_5711_device,
+    &b760m_gmg_wifi6e_ddr4_gen5_5711_device,
     &b760m_gmg_wifi6e_gen5_5711_device,
     &b760m_gmg_x_ddr4_gen5_5711_device,
     &b760m_gmg_x_gen5_5711_device,
@@ -7734,10 +8203,10 @@ const gb_fusion2_device* gb_fusion2_device_list_data[] =
     &b840m_gmg_x_wifi6e_5711_device,
     &b840m_h_5711_device,
     &b850_ai_top_5711_device,
-    &b850_aor_elite_p_ice_5711_device,
     &b850_aor_elite_wifi7_5711_device,
     &b850_aor_elite_wifi7_ice_5711_device,
     &b850_aor_elite_x3d_5711_device,
+    &b850_aor_elite_p_ice_5711_device,
     &b850_aor_stealth_5711_device,
     &b850_aor_stealth_ice_5711_device,
     &b850_eagle_ice_5711_device,
@@ -7762,8 +8231,8 @@ const gb_fusion2_device* gb_fusion2_device_list_data[] =
     &b850m_eagle_wifi7_5711_device,
     &b850m_force_5711_device,
     &b850m_force_v2_5711_device,
-    &b850m_force_wifi6e_5711_device,
     &b850m_force_wifi6e_v2_5711_device,
+    &b850m_force_wifi6e_5711_device,
     &b850m_gmg_x_wifi6e_5711_device,
     &b860_aor_elite_wifi7_ice_5711_device,
     &b860_ds3h_5711_device,
@@ -7779,6 +8248,7 @@ const gb_fusion2_device* gb_fusion2_device_list_data[] =
     &b860m_d2h_5711_device,
     &b860m_ds3h_5711_device,
     &b860m_ds3h_wifi6e_5711_device,
+    &b860m_eagle_5711_device,
     &b860m_eagle_plus_wifi6e_5711_device,
     &b860m_eagle_v2_5711_device,
     &b860m_eagle_wifi6_5711_device,
@@ -7794,11 +8264,13 @@ const gb_fusion2_device* gb_fusion2_device_list_data[] =
     &x870_aor_elite_wifi7_ice_5711_device,
     &x870_aor_elite_x3d_5711_device,
     &x870_aor_elite_x3d_ice_5711_device,
+    &x870_aor_infinity_5711_device,
     &x870_aor_stealth_5711_device,
     &x870_aor_stealth_ice_5711_device,
     &x870_aor_tachyon_ice_5711_device,
     &x870_eagle_wifi7_5711_device,
-    &x870_gaming_wifi6_5711_device,
+    &x870_gmg_wifi6_5711_device,
+    &x870_gmg_wifi7_5711_device,
     &x870_gmg_x_wifi7_5711_device,
     &x870e_aero_x3d_drk_wood_5711_device,
     &x870e_aero_x3d_wood_5711_device,
@@ -7814,8 +8286,8 @@ const gb_fusion2_device* gb_fusion2_device_list_data[] =
     &x870e_aor_pro_x3d_5711_device,
     &x870e_aor_pro_x3d_ice_5711_device,
     &x870e_aor_xtrm_ai_top_5711_device,
-    &x870e_aor_xtrm_ai_x3d_top_5711_device,
     &x870e_aor_xtrm_x3d_ai_top_5711_device,
+    &x870e_aor_xtrm_ai_x3d_top_5711_device,
     &x870e_eagle_wifi7_5711_device,
     &x870e_eagle_x3d_wifi7_5711_device,
     &x870i_aor_pro_ice_5711_device,
@@ -7829,6 +8301,7 @@ const gb_fusion2_device* gb_fusion2_device_list_data[] =
     &z890_aor_elite_wifi7_ice_5711_device,
     &z890_aor_elite_wifi7_plus_5711_device,
     &z890_aor_elite_x_ice_5711_device,
+    &z890_aor_mstr_5711_device,
     &z890_aor_mstr_ai_top_5711_device,
     &z890_aor_pro_ice_5711_device,
     &z890_aor_tachyon_duo_x_ice_5711_device,
@@ -7848,6 +8321,46 @@ const gb_fusion2_device* gb_fusion2_device_list_data[] =
     &z890m_aor_elite_wifi7_ice_5711_device,
     &z890m_force_duo_x_wifi7_5711_device,
 };
-const unsigned int GB_FUSION2_DEVICE_COUNT = (sizeof(gb_fusion2_device_list_data) / sizeof(gb_fusion2_device_list_data[ 0 ]));
-const gb_fusion2_device** gb_fusion2_device_list = gb_fusion2_device_list_data;
 
+gb_fusion2_device_list GetFusion2DeviceList(uint16_t product_id)
+{
+    switch(product_id)
+    {
+        case 0x8297:
+            return {gb_fusion2_it8297_devices, std::size(gb_fusion2_it8297_devices)};
+
+        case 0x8950:
+            return {gb_fusion2_it8950_devices, std::size(gb_fusion2_it8950_devices)};
+
+        case 0x5702:
+            return {gb_fusion2_it5702_devices, std::size(gb_fusion2_it5702_devices)};
+
+        case 0x5711:
+            return {gb_fusion2_it5711_devices, std::size(gb_fusion2_it5711_devices)};
+
+        default:
+            return {nullptr, 0};
+    }
+}
+
+const gb_fusion2_device* GetFusion2GenericDevice(uint16_t product_id, uint8_t device_num)
+{
+    switch(product_id)
+    {
+        case 0x8297:
+        case 0x5702:
+            return gb_fusion2_generic_devices[device_num == 1 ? GENERIC_IT8297_MCU1 : GENERIC_IT8297];
+
+        case 0x8950:
+            return gb_fusion2_generic_devices[GENERIC_IT8950];
+
+        case 0x5711:
+            return gb_fusion2_generic_devices[device_num == 1 ? GENERIC_IT5711_MCU1 : GENERIC_IT5711];
+
+        case 0xA100:
+            return gb_fusion2_generic_devices[GENERIC_GC_USB];
+
+        default:
+            return gb_fusion2_generic_devices[GENERIC_IT8297];
+    }
+}

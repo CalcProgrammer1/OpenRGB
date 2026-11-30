@@ -13,9 +13,11 @@
 
 #include <mutex>
 #include "GigabyteFusion2USB_Devices.h"
+#include "LogManager.h"
 #include "RGBController_GigabyteRGBFusion2USB.h"
 #include "ResourceManager.h"
 #include "SettingsManager.h"
+
 struct IT5711ZoneCounts
 {
     uint16_t led10 = 0;
@@ -33,28 +35,10 @@ static IT5711ZoneCounts GetIT5711ZoneCounts(uint8_t fw_id, uint8_t fw_revision, 
             return {27, 2};
 
         case 0x02:
-            if(fw_revision == 0x20)
-            {
-                switch(lid)
-                {
-                    case 0x013001DF:
-                        return {13, 6};
-
-                    case 0x015001DF:
-                        return {6, 6};
-
-                    case 0x026001DF:
-                        return {14, 6};
-
-                    default:
-                        return {};
-                }
-            }
-
             switch(lid)
             {
                 case 0x013001DF:
-                    return {4, 6};
+                    return {13, 6};
 
                 case 0x015001DF:
                     return {6, 6};
@@ -81,18 +65,14 @@ static IT5711ZoneCounts GetIT5711ZoneCounts(uint8_t fw_id, uint8_t fw_revision, 
             }
 
         case 0x06:
-        if((fw_revision == 0x19 || fw_revision == 0x1D || fw_revision == 0x24) && (lid == 0x013001DF || lid == 0x311001DF))
+            if(lid == 0x096001DF)
             {
-                return {12, 9};
+                return {18, 9};
             }
-            return {12, 0};
+            return {12, 9};
 
         case 0x09:
-        if((fw_revision == 0x19 || fw_revision == 0x1A) && (lid == 0x013001DF || lid == 0x311001DF))
-            {
-                return {12, 9};
-            }
-            return {12, 0};
+            return {12, 9};
 
         case 0x0B:
             if(fw_revision == 0x05)
@@ -102,52 +82,20 @@ static IT5711ZoneCounts GetIT5711ZoneCounts(uint8_t fw_id, uint8_t fw_revision, 
             return {};
 
         case 0x0C:
-            switch(fw_revision)
+            switch(lid)
             {
-                case 0x06:
-                    switch(lid)
-                    {
-                        case 0x017001DF:
-                            return {16, 4};
+                case 0x017001DF:
+                    return {16, 4};
 
-                        case 0x028001DF:
-                            return {26, 18};
-
-                        default:
-                            return {8, 4};
-                    }
-
-                case 0x08:
-                    switch(lid)
-                    {
-                        case 0x017001DF:
-                            return {16, 4};
-
-                        case 0x028001DF:
-                            return {26, 18};
-
-                        default:
-                            return {10, 4};
-                    }
-
-                case 0x09:
-                    switch(lid)
-                    {
-                        case 0x016001DF:
-                            return {10, 4};
-
-                        case 0x017001DF:
-                            return {16, 4};
-
-                        case 0x028001DF:
-                            return {26, 18};
-
-                        default:
-                            return {};
-                    }
+                case 0x028001DF:
+                    return {26, 18};
 
                 default:
-                    return {};
+                    if(fw_revision == 0x06)
+                    {
+                        return {8, 4};
+                    }
+                    return {10, 4};
             }
 
         case 0x0D:
@@ -212,9 +160,9 @@ static void ApplyIT5711ZoneCounts(gb_fusion2_device* layout, uint8_t fw_id, uint
         }
 
         /*-----------------------------------------------------*\
-        | A zero count means that no firmware mapping is known  |
+        | Only override counts greater than one                 |
         \*-----------------------------------------------------*/
-        if(led_count == 0)
+        if(led_count <= 1)
         {
             continue;
         }
@@ -631,63 +579,38 @@ RGBController_RGBFusion2USB::~RGBController_RGBFusion2USB()
 \*---------------------------------------------------------*/
 void RGBController_RGBFusion2USB::Init_Controller()
 {
-    const gb_fusion2_device* src_layout = gb_fusion2_device_list[device_index];
+    const gb_fusion2_device* src_layout = GetFusion2GenericDevice(product_id, device_num);
+    const gb_fusion2_device_list devices = GetFusion2DeviceList(product_id);
+    const gb_fusion2_device* matched_layout = nullptr;
+    bool ambiguous_layout = false;
 
-    /*---------------------------------------------------------*\
-    | Select controller-specific generic fallback layout        |
-    \*---------------------------------------------------------*/
-    if(device_num == 1)
+    for(unsigned int i = 0; i < devices.count; i++)
     {
-        switch(product_id)
+        const gb_fusion2_device* candidate = devices.devices[i];
+
+        if(candidate->name != name || candidate->device_num != device_num)
         {
-                break;
-            case 0x5711:
-                    src_layout = gb_fusion2_device_list[device_index + 4];
-                break;
-            default:
-                    src_layout = gb_fusion2_device_list[device_index + 1];
-                break;
+            continue;
         }
-    }
-    else
-    {
-        switch(product_id)
+
+        if(matched_layout == nullptr)
         {
-            case 0x8950:
-                    src_layout = gb_fusion2_device_list[device_index + 2];
-                break;
-            case 0x5711:
-                    src_layout = gb_fusion2_device_list[device_index + 3];
-                break;
-            case 0xa100:
-                    src_layout = gb_fusion2_device_list[device_index + 5];
-                break;
-            default:
-                break;
+            matched_layout = candidate;
+        }
+        else if(matched_layout->zones != candidate->zones || matched_layout->layout_id != candidate->layout_id)
+        {
+            ambiguous_layout = true;
         }
     }
 
-    /*---------------------------------------------------------------------*\
-    |  When no match found the first entry (generic_device) will be used    |
-    |    otherwise look up channel map based on device name                 |
-    \*---------------------------------------------------------------------*/
-    /*-----------------------------------------------------------------*\
-    | Loop through all known devices to look for a name match           |
-    |   NB: Can be switched to device IDs lookup when acpi table        |
-    |   is able to be probed accurately                                 |
-    \*-----------------------------------------------------------------*/
-    for(unsigned int i = 0; i < GB_FUSION2_DEVICE_COUNT; i++)
+    if(matched_layout != nullptr && !ambiguous_layout)
     {
-        if(gb_fusion2_device_list[i]->name == name &&
-            gb_fusion2_device_list[i]->device_num == device_num)
-        {
-            /*---------------------------------------------------------*\
-            | Set device ID                                             |
-            \*---------------------------------------------------------*/
-            device_index = i;
-            src_layout = gb_fusion2_device_list[i];
-            break;
-        }
+        src_layout = matched_layout;
+    }
+    else if(ambiguous_layout)
+    {
+        LOG_WARNING("[Gigabyte RGB Fusion 2 USB] Ambiguous layout for %s (PID 0x%04X, MCU %u)",
+                    name.c_str(), product_id, device_num);
     }
     /*---------------------------------------------------------------------*\
     |  Creates per instance copy of layouts.                                |
