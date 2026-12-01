@@ -24,6 +24,32 @@
 \*---------------------------------------------------------*/
 #define LENOVO_MB_PID                                  0xC955
 
+/*---------------------------------------------------------*\
+| Boards tested to only write flash on the SAVE command, so |
+| zone packets and APPLY can be sent on every update.  All  |
+| boards share one USB ID, so the DMI board name is the     |
+| only way to tell them apart.  Boards not listed here may  |
+| save every change, so they get no Direct mode.            |
+\*---------------------------------------------------------*/
+static const char* lenovo_mb_manual_save_boards[] =
+{
+    "3787",                                     /* Legion T5 Gen 10 (30AGB10)   */
+    "378B",                                     /* Legion T5 Gen 10 (30IAS10)   */
+};
+
+static bool LenovoMotherboardHasManualSave(const std::string& board)
+{
+    for(const char* manual_save_board : lenovo_mb_manual_save_boards)
+    {
+        if(board == manual_save_board)
+        {
+            return(true);
+        }
+    }
+
+    return(false);
+}
+
 DetectedControllers DetectLenovoMotherboardControllers(hid_device_info* info, const std::string& name)
 {
     DetectedControllers detected_controllers;
@@ -35,8 +61,9 @@ DetectedControllers DetectLenovoMotherboardControllers(hid_device_info* info, co
     {
         DMIInfo dmi;
 
-        LenovoMotherboardController*     controller         = new LenovoMotherboardController(dev, *info, name + " " + dmi.getMainboard());
-        RGBController_LenovoMotherboard* rgb_controller     = new RGBController_LenovoMotherboard(controller);
+        std::string                      board              = dmi.getMainboard();
+        LenovoMotherboardController*     controller         = new LenovoMotherboardController(dev, *info, name + " " + board);
+        RGBController_LenovoMotherboard* rgb_controller     = new RGBController_LenovoMotherboard(controller, LenovoMotherboardHasManualSave(board));
 
         detected_controllers.push_back(rgb_controller);
     }
