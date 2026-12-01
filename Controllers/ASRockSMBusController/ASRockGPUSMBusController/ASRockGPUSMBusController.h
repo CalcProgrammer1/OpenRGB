@@ -61,7 +61,7 @@ enum
     ASROCK_GPU_MODE_WATER               = 0x0D,
     ASROCK_GPU_MODE_RAINBOW             = 0x0E,
     ASROCK_GPU_MODE_RAINBOW_WAVE        = 0x0F,
-    ASROCK_GPU_MODE_DIRECT              = 0xE1,
+    ASROCK_GPU_MODE_DIRECT              = 0x11,
 };
 
 class ASRockGPUSMBusController
@@ -74,6 +74,7 @@ public:
     std::string GetDeviceName();
 
     void        SetChannelColor(uint8_t channel_idx, uint8_t red, uint8_t green, uint8_t blue);
+    void        SetAllChannelsColor(uint8_t red, uint8_t green, uint8_t blue);
     void        SetChannelMode(uint8_t channel_idx, uint8_t mode, uint8_t speed, uint8_t brightness, uint8_t red, uint8_t green, uint8_t blue);
     void        SaveConfig();
     bool        DetectChannels();

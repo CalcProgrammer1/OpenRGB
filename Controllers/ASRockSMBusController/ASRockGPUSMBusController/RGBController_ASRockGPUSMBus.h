@@ -34,5 +34,9 @@ public:
 private:
     ASRockGPUSMBusController* controller;
 
+    std::vector<RGBColor>   sent_colors;
+    std::vector<bool>       sent_colors_valid;
+
     mode*       GetZoneMode(int zone);
+    bool        AllZonesDirectSameColor();
 };

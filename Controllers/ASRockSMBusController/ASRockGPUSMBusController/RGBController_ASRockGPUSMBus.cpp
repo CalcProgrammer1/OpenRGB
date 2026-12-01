@@ -283,6 +283,9 @@ void RGBController_ASRockGPUSMBus::SetupZones()
     }
 
     SetupColors();
+
+    sent_colors.assign(zones.size(), 0);
+    sent_colors_valid.assign(zones.size(), false);
 }
 
 void RGBController_ASRockGPUSMBus::ResizeZone(int /*zone*/, int /*new_size*/)
@@ -294,6 +297,18 @@ void RGBController_ASRockGPUSMBus::ResizeZone(int /*zone*/, int /*new_size*/)
 
 void RGBController_ASRockGPUSMBus::DeviceUpdateLEDs()
 {
+    /*-----------------------------------------------------*\
+    | If all zones show the same Direct color, send it with |
+    | one Direct packet, it doesn't flicker                 |
+    \*-----------------------------------------------------*/
+    if(AllZonesDirectSameColor())
+    {
+        controller->SetAllChannelsColor(RGBGetRValue(colors[0]), RGBGetGValue(colors[0]), RGBGetBValue(colors[0]));
+
+        sent_colors_valid.assign(zones.size(), false);
+        return;
+    }
+
     for(std::size_t zone_idx = 0; zone_idx < zones.size(); zone_idx++)
     {
         DeviceUpdateZoneLEDs((int)zone_idx);
@@ -325,6 +340,24 @@ void RGBController_ASRockGPUSMBus::DeviceUpdateSingleLED(int led)
 
 void RGBController_ASRockGPUSMBus::DeviceUpdateMode()
 {
+    if(modes[active_mode].value == ASROCK_GPU_MODE_DIRECT)
+    {
+        /*-------------------------------------------------*\
+        | Zones with their own mode first, the Direct       |
+        | packet would overwrite them                       |
+        \*-------------------------------------------------*/
+        for(std::size_t zone_idx = 0; zone_idx < zones.size(); zone_idx++)
+        {
+            if(GetZoneMode((int)zone_idx) != &modes[active_mode])
+            {
+                DeviceUpdateZoneMode((int)zone_idx);
+            }
+        }
+
+        DeviceUpdateLEDs();
+        return;
+    }
+
     for(std::size_t zone_idx = 0; zone_idx < zones.size(); zone_idx++)
     {
         DeviceUpdateZoneMode((int)zone_idx);
@@ -349,10 +382,22 @@ void RGBController_ASRockGPUSMBus::DeviceUpdateZoneMode(int zone)
 
     if(zone_mode->value == ASROCK_GPU_MODE_DIRECT)
     {
+        /*-------------------------------------------------*\
+        | Every packet can disturb the LED output of the    |
+        | MCU for a frame, so only send changed colors      |
+        \*-------------------------------------------------*/
+        if(sent_colors_valid[zone] && (sent_colors[zone] == color))
+        {
+            return;
+        }
+
         controller->SetChannelColor(channel_idx,
                                     RGBGetRValue(color),
                                     RGBGetGValue(color),
                                     RGBGetBValue(color));
+
+        sent_colors[zone]       = color;
+        sent_colors_valid[zone] = true;
     }
     else
     {
@@ -366,6 +411,8 @@ void RGBController_ASRockGPUSMBus::DeviceUpdateZoneMode(int zone)
                                    RGBGetRValue(color),
                                    RGBGetGValue(color),
                                    RGBGetBValue(color));
+
+        sent_colors_valid[zone] = false;
     }
 }
 
@@ -387,4 +434,22 @@ mode* RGBController_ASRockGPUSMBus::GetZoneMode(int zone)
     }
 
     return(&modes[active_mode]);
+}
+
+bool RGBController_ASRockGPUSMBus::AllZonesDirectSameColor()
+{
+    if((modes[active_mode].value != ASROCK_GPU_MODE_DIRECT) || zones.empty())
+    {
+        return(false);
+    }
+
+    for(std::size_t zone_idx = 0; zone_idx < zones.size(); zone_idx++)
+    {
+        if((GetZoneMode((int)zone_idx) != &modes[active_mode]) || (colors[zone_idx] != colors[0]))
+        {
+            return(false);
+        }
+    }
+
+    return(true);
 }
