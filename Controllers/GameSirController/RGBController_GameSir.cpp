@@ -59,12 +59,12 @@ void RGBController_GameSir::DeviceUpdateLEDs()
     controller->SetColor(RGBGetRValue(colors[0]), RGBGetGValue(colors[0]), RGBGetBValue(colors[0]));
 }
 
-void RGBController_GameSir::UpdateZoneLEDs(int /*zone*/)
+void RGBController_GameSir::DeviceUpdateZoneLEDs(int /*zone*/)
 {
     DeviceUpdateLEDs();
 }
 
-void RGBController_GameSir::UpdateSingleLED(int /*led*/)
+void RGBController_GameSir::DeviceUpdateSingleLED(int /*led*/)
 {
     DeviceUpdateLEDs();
 }

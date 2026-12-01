@@ -392,12 +392,12 @@ void RGBController_LenovoK500::DeviceUpdateLEDs()
     }
 }
 
-void RGBController_LenovoK500::UpdateZoneLEDs(int /*zone*/)
+void RGBController_LenovoK500::DeviceUpdateZoneLEDs(int /*zone*/)
 {
     DeviceUpdateLEDs();
 }
 
-void RGBController_LenovoK500::UpdateSingleLED(int /*led*/)
+void RGBController_LenovoK500::DeviceUpdateSingleLED(int /*led*/)
 {
     DeviceUpdateLEDs();
 }

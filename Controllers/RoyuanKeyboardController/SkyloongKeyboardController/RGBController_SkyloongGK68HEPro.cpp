@@ -549,12 +549,12 @@ void RGBController_SkyloongGK68HEPro::DeviceUpdateLEDs()
     controller->SetColor(red, grn, blu);
 }
 
-void RGBController_SkyloongGK68HEPro::UpdateZoneLEDs(int /*zone*/)
+void RGBController_SkyloongGK68HEPro::DeviceUpdateZoneLEDs(int /*zone*/)
 {
     DeviceUpdateLEDs();
 }
 
-void RGBController_SkyloongGK68HEPro::UpdateSingleLED(int /*led*/)
+void RGBController_SkyloongGK68HEPro::DeviceUpdateSingleLED(int /*led*/)
 {
     DeviceUpdateLEDs();
 }
