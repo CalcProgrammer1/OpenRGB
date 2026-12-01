@@ -430,6 +430,7 @@
 #define ASUS_TUF_RX_7900GRE_O16G_GAMING                         0x050C
 #define ASUS_TUF_RX_7900XT_020G_GAMING                          0x05ED
 #define ASUS_TUF_RX_7900XTX_O24G_GAMING                         0x0506
+#define ASUS_TUF_RX_9060XT_016G_GAMING                          0x0620
 #define ASUS_TUF_RX_9070_016G_GAMING                            0x0614
 #define ASUS_TUF_RX_9070XT_016G_GAMING                          0x0613
 
