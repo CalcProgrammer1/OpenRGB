@@ -666,6 +666,7 @@
 #define GIGABYTE_AORUS_RTX2080_SUB_DEV_P                        0x37B3
 #define GIGABYTE_AORUS_RTX2080_XTREME_SUB_DEV_H                 0x37A2
 #define GIGABYTE_AORUS_RTX2080_XTREME_SUB_DEV_P                 0x37B1
+#define GIGABYTE_RTX2080_WINDFORCE_SUB_DEV                      0x37C1
 #define GIGABYTE_RTX2080S_GAMING_OC_SUB_DEV                     0x3FE9
 #define GIGABYTE_AORUS_RTX2080S_SUB_DEV_H                       0x3FF3
 #define GIGABYTE_AORUS_RTX2080S_SUB_DEV_P                       0x3FF4
