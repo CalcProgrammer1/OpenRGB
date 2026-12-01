@@ -605,6 +605,7 @@
 #define GALAX_RTX_3070_1_CLICK_OC_SUB_DEV  			0x146B
 #define KFA2_RTX_4080_SG_OC_SUB_DEV                             0x1795
 #define GALAX_RTX_5070TI_EX_OC_SUB_DEV                          0x205C
+#define GALAX_RTX_5080_1_CLICK_OC_SUB_DEV                       0x2096
 
 /*-----------------------------------------------------*\
 | Gigabyte (Aorus) Sub-Device IDs                       |
