@@ -288,13 +288,6 @@ void RGBController_ASRockGPUSMBus::SetupZones()
     sent_colors_valid.assign(zones.size(), false);
 }
 
-void RGBController_ASRockGPUSMBus::ResizeZone(int /*zone*/, int /*new_size*/)
-{
-    /*-----------------------------------------------------*\
-    | This device does not support resizing zones           |
-    \*-----------------------------------------------------*/
-}
-
 void RGBController_ASRockGPUSMBus::DeviceUpdateLEDs()
 {
     /*-----------------------------------------------------*\

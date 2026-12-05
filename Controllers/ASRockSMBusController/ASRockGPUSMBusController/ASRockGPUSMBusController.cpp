@@ -26,7 +26,6 @@ ASRockGPUSMBusController::ASRockGPUSMBusController(i2c_smbus_interface* bus, asr
     this->num_channels = 0;
 
     memset(enabled_channels, 0, sizeof(enabled_channels));
-    memset(led_counts, 0, sizeof(led_counts));
 }
 
 ASRockGPUSMBusController::~ASRockGPUSMBusController()
@@ -149,7 +148,6 @@ bool ASRockGPUSMBusController::DetectChannels()
         if(channel_bits & (1 << i))
         {
             enabled_channels[num_channels] = i;
-            led_counts[num_channels]       = response[4 + i];
 
             const char* name = "Unknown";
             if(i == ASROCK_GPU_CHANNEL_ARGB_HEADER)

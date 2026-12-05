@@ -80,7 +80,6 @@ public:
     bool        DetectChannels();
 
     uint8_t     enabled_channels[16];
-    uint8_t     led_counts[16];
     uint8_t     num_channels;
 
 private:
