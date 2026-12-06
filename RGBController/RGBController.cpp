@@ -96,6 +96,8 @@ RGBController::RGBController()
     /*-----------------------------------------------------*\
     | Initialize device thread                              |
     \*-----------------------------------------------------*/
+    CallFlag_UpdateLEDs = false;
+    CallFlag_UpdateMode = false;
     DeviceCallActive    = false;
     DeviceThreadRunning = true;
     DeviceCallThread    = new std::thread(&RGBController::DeviceCallThreadFunction, this);
@@ -2081,9 +2083,6 @@ void RGBController::SaveMode()
 
 void RGBController::DeviceCallThreadFunction()
 {
-    CallFlag_UpdateLEDs = false;
-    CallFlag_UpdateMode = false;
-
     while(DeviceThreadRunning.load() == true)
     {
         /*-------------------------------------------------*\
