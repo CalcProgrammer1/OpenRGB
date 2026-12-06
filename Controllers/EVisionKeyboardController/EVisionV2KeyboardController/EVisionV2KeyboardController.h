@@ -26,6 +26,10 @@
 #define EVISION_V2_75_MATRIX_HEIGHT                    6
 #define EVISION_V2_75_MATRIX_WIDTH                    14
 
+#define EVISION_V2_WK870_MATRIX_HEIGHT                 6
+#define EVISION_V2_WK870_MATRIX_WIDTH                 17
+#define EVISION_V2_WK870_LED_COUNT                    82
+
 enum
 {
     EVISION_V2_MODE_COLOR_WAVE_SHORT                = 0x01, /* "Go with the stream"     */
@@ -137,6 +141,7 @@ enum EVisionV2KeyboardLayout
     EVISION_V2_KEYBOARD_LAYOUT,
     ENDORFY_KEYBOARD_LAYOUT,
     EVISION_V2_75_KEYBOARD_LAYOUT,
+    EVISION_V2_WK870_KEYBOARD_LAYOUT,
 };
 
 enum EVisionV2KeyboardPart

@@ -59,6 +59,20 @@ static uint8_t evisionv2_75_map[EVISION_V2_75_MATRIX_WIDTH * EVISION_V2_75_MATRI
       5,  13,  21,            45,            77, 101,      109,  117,  125
 };
 
+/*---------------------------------------------------------*\
+| KeebMonkey WK870 (320F:50F6): firmware LED index per LED, |
+| in RGBController order. Mapped by lighting each index.    |
+\*---------------------------------------------------------*/
+static uint8_t evisionv2_wk870_map[EVISION_V2_WK870_LED_COUNT] =
+{
+      0,   8,  16,  24,  32,  40,  48,  56,  64,  72,  80,  88,  96,
+      1,   9,  17,  25,  33,  41,  49,  57,  65,  73,  81,  89,  97, 105, 113, 121, 115,
+      2,  10,  18,  26,  34,  42,  50,  58,  66,  74,  82,  90,  98, 106, 114, 122, 123,
+      3,  11,  19,  27,  35,  43,  51,  59,  67,  75,  83,  91, 107,
+      4,  20,  28,  36,  44,  52,  60,  68,  76,  84,  92, 108, 116,
+      5,  13,  21,  45,  77, 101, 109, 117, 125,
+};
+
 EVisionV2KeyboardController::EVisionV2KeyboardController(hid_device* dev_handle, const char* path, EVisionV2KeyboardLayout dev_layout, std::string dev_name)
 {
     dev                 = dev_handle;
@@ -97,6 +111,11 @@ EVisionV2KeyboardController::EVisionV2KeyboardController(hid_device* dev_handle,
         case EVISION_V2_75_KEYBOARD_LAYOUT:
             keyvalue_map = evisionv2_75_map;
             led_count = 79;
+            break;
+
+        case EVISION_V2_WK870_KEYBOARD_LAYOUT:
+            keyvalue_map = evisionv2_wk870_map;
+            led_count = EVISION_V2_WK870_LED_COUNT;
             break;
     }
 }
