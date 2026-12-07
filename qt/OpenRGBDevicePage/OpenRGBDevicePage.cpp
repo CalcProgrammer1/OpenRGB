@@ -928,6 +928,16 @@ void OpenRGBDevicePage::UpdateLEDUi()
                     if((device->GetLEDCount() == 1 || selected_led != -1) && !multiple)
                     {
                         /*---------------------------------*\
+                        | A device with a single LED has no |
+                        | "Entire Device" entry, so the     |
+                        | first entry is that LED           |
+                        \*---------------------------------*/
+                        if(selected_led == -1)
+                        {
+                            selected_led = 0;
+                        }
+
+                        /*---------------------------------*\
                         | Get selected LED's current color  |
                         \*---------------------------------*/
                         color = device->GetColor(selected_led);
@@ -976,6 +986,16 @@ void OpenRGBDevicePage::UpdateLEDUi()
                     \*-------------------------------------*/
                     if(device->GetLEDsInZone(selected_zone) == 1 || selected_led != -1)
                     {
+                        /*---------------------------------*\
+                        | A zone with a single LED has no   |
+                        | "Entire Zone" entry, so the first |
+                        | entry is that LED                 |
+                        \*---------------------------------*/
+                        if(selected_led == -1)
+                        {
+                            selected_led = 0;
+                        }
+
                         if((unsigned int)selected_led < device->GetLEDsInZone(selected_zone))
                         {
                             /*-----------------------------*\
@@ -1035,6 +1055,16 @@ void OpenRGBDevicePage::UpdateLEDUi()
                     \*-------------------------------------*/
                     if(device->GetZoneSegmentLEDsCount(selected_zone, selected_segment) == 1 || selected_led != -1)
                     {
+                        /*---------------------------------*\
+                        | A segment with a single LED has   |
+                        | no "Entire Segment" entry, so the |
+                        | first entry is that LED           |
+                        \*---------------------------------*/
+                        if(selected_led == -1)
+                        {
+                            selected_led = 0;
+                        }
+
                         if((unsigned int)selected_led < device->GetZoneSegmentLEDsCount(selected_zone, selected_segment))
                         {
                             /*-----------------------------*\
