@@ -27,6 +27,11 @@
 #define CM_KEYBOARD_V3_PROFILE_REG          0x324
 #define CM_KEYBOARD_V3_EFFECT_SIZE          10
 #define CM_KEYBOARD_V3_EFFECT_MODE_REG      0xC8
+#define CM_KEYBOARD_CK351_LED_COUNT         104
+#define CM_KEYBOARD_CK351_PROFILE_SIZE      0x91
+#define CM_KEYBOARD_CK351_PROFILE_REG       0x244
+#define CM_KEYBOARD_CK351_EFFECT_SIZE       9
+#define CM_KEYBOARD_CK351_EFFECT_MODE_REG   0x90
 
 enum cm_keyboard_v3_command
 {
@@ -55,6 +60,26 @@ enum cm_keyboard_v3_effect
     CM_KB_V3_WATER_RIPPLE                   = 0x0F,
     CM_KB_V3_OFF                            = 0x13,
     CM_KB_V3_NONE                           = 0xFF,
+};
+
+enum cm_keyboard_ck351_effect
+{
+    CM_KB_CK351_STATIC                      = 0x00,
+    CM_KB_CK351_CROSS                       = 0x01,
+    CM_KB_CK351_REACTIVE_FADE               = 0x02,
+    CM_KB_CK351_STARS                       = 0x03,
+    CM_KB_CK351_BREATHE                     = 0x04,
+    CM_KB_CK351_RIPPLE                      = 0x05,
+    CM_KB_CK351_CUSTOM                      = 0x06,
+    CM_KB_CK351_WAVE                        = 0x07,
+    CM_KB_CK351_REACTIVE_PUNCH              = 0x08,
+    CM_KB_CK351_CYCLE                       = 0x09,
+    CM_KB_CK351_CIRCLE_SPECTRUM             = 0x0A,
+    CM_KB_CK351_FIREBALL                    = 0x0B,
+    CM_KB_CK351_WATER_RIPPLE                = 0x0C,
+    CM_KB_CK351_HEARTBEAT                   = 0x0D,
+    CM_KB_CK351_SNOW                        = 0x0E,
+    CM_KB_CK351_OFF                         = 0x0F,
 };
 
 struct stCMKeyboardV3_mode
@@ -92,11 +117,17 @@ public:
 
 private:
     void            _SetEffectMode(uint8_t effectId);
+    uint8_t         _GetEffectId(uint8_t modeValue);
     void            _ReadActiveProfile();
     void            _WriteRegister(uint16_t address, std::vector<uint8_t> data);
     void            _SendCommand(uint8_t command, std::vector<uint8_t> data);
 
     uint8_t         m_profileId;
+    uint16_t        m_profileSize;
+    uint16_t        m_profileReg;
+    uint16_t        m_effectModeReg;
+    uint8_t         m_effectSize;
+    size_t          m_ledCount;
     size_t          m_writeSize;
     size_t          m_payloadSize;
     bool            m_bDongle;

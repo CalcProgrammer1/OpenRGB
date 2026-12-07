@@ -249,6 +249,22 @@ const std::vector<unsigned int> ck550_v2_keymap =
     5,    11,   17,               41,                     65,   71,   77,         95,    101, 107,  113,        125,  131,
 };
 
+const std::vector<unsigned int> ck351_keymap =
+{
+/*  ESC         F1    F2    F3    F4    F5    F6    F7    F8    F9    F10   F11   F12   PRSC  SCLK  PSBK                         */
+    0,          1,    2,    3,    4,    5,    6,    7,    8,    9,    10,   11,   12,   13,   14,   15,
+/*  BKTK  1     2     3     4     5     6     7     8     9     0     -     =     BPSC  INS   HOME  PGUP  NMLK  NMDV  NMTM  NMMI */
+    16,   17,   18,   19,   20,   21,   22,   23,   24,   25,   26,   27,   28,   29,   30,   31,   32,   33,   34,   35,   36,
+/*  TAB   Q     W     E     R     T     Y     U     I     O     P     [     ]     \     DEL   END   PGDN  NM7   NM8   NM9   NMPL */
+    37,   38,   39,   40,   41,   42,   43,   44,   45,   46,   47,   48,   49,   50,   51,   52,   53,   54,   55,   56,   57,
+/*  CPLK  A     S     D     F     G     H     J     K     L     ;     '     #     ENTR                    NM4   NM5   NM6        */
+    58,   59,   60,   61,   62,   63,   64,   65,   66,   67,   68,   69,   0,    70,                     71,   72,   73,
+/*  LSFT  ISO\  Z     X     C     V     B     N     M     ,     .     /           RSFT        ARWU        NM1   NM2   NM3   NMER */
+    74,   0,    76,   77,   78,   79,   80,   81,   82,   83,   84,   85,         86,         87,         88,   89,   90,   91,
+/*  LCTL  LWIN  LALT              SPC                     RALT  RFNC  RMNU  RCTL        ARWL  ARWD  ARWR  */
+    92,   93,   94,               95,                     96,   97,   98,   99,         100,  101,  102,       103,  0,
+};
+
 const std::vector<unsigned int> ck552_keymap =
 {
 /*  ESC         F1    F2    F3    F4    F5    F6    F7    F8    F9    F10   F11   F12   PRSC  SCLK  PSBK                         */
@@ -695,6 +711,22 @@ keyboard_keymap_overlay_values ck550v2_layout
     },
 };
 
+keyboard_keymap_overlay_values ck351_layout
+{
+    KEYBOARD_SIZE::KEYBOARD_SIZE_FULL,
+    {
+        ck351_keymap,
+        {},
+    },
+    {
+        /*-------------------------------------------------------------*\
+        | Restore ISO key at LED 75; omit decimal absent from LED map.  |
+        \*-------------------------------------------------------------*/
+        {   0,      4,      1,         75,         KEY_EN_ISO_BACK_SLASH, KEY_EN_UNUSED,  KEYBOARD_OPCODE_INSERT_SHIFT_RIGHT, },
+        {   0,      5,      19,        0,          KEY_EN_UNUSED,         KEY_EN_UNUSED,  KEYBOARD_OPCODE_SWAP_ONLY,            },
+    },
+};
+
 keyboard_keymap_overlay_values ck552_layout
 {
     KEYBOARD_SIZE::KEYBOARD_SIZE_FULL,
@@ -875,6 +907,15 @@ cm_kb_device mk750_device
     &mk750_layout,
 };
 
+cm_kb_device ck351_device
+{
+    COOLERMASTER_KEYBOARD_CK351_PID,
+    {
+        &cm_generic_zone,
+    },
+    &ck351_layout,
+};
+
 cm_kb_device ck530_device
 {
     COOLERMASTER_KEYBOARD_CK530_PID,
@@ -992,6 +1033,7 @@ const cm_kb_device* cm_kb_devices[] =
     &sk653_device,
     &mk730_device,
     &mk750_device,
+    &ck351_device,
     &ck530_device,
     &ck530_v2_device,
     &ck550_v2_device,

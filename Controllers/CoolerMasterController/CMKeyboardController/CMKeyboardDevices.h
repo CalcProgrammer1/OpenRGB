@@ -88,7 +88,7 @@ typedef struct
 | # denotes issue ticket                                            |
 | ! denotes merge/pull request                                      |
 \*-----------------------------------------------------------------*/
-#define COOLERMASTER_KEYBOARD_CK351_PID           0x014F // unsupported
+#define COOLERMASTER_KEYBOARD_CK351_PID           0x014F // [OpenRGB]
 #define COOLERMASTER_KEYBOARD_CK530_PID           0x009F // [ck550-macos]
 #define COOLERMASTER_KEYBOARD_CK530_V2_PID        0x0147 // [signal]
 #define COOLERMASTER_KEYBOARD_CK550_V2_PID        0x0145 // [openrgb #800, #2863, signal]

@@ -34,6 +34,23 @@ CMKeyboardV3Controller::CMKeyboardV3Controller(hid_device* dev_handle, hid_devic
         m_payloadSize   = CM_KEYBOARD_V3_WIRED_PAYLOAD_SIZE;
     }
 
+    if(m_productId == COOLERMASTER_KEYBOARD_CK351_PID)
+    {
+        m_profileSize   = CM_KEYBOARD_CK351_PROFILE_SIZE;
+        m_profileReg    = CM_KEYBOARD_CK351_PROFILE_REG;
+        m_effectModeReg = CM_KEYBOARD_CK351_EFFECT_MODE_REG;
+        m_effectSize    = CM_KEYBOARD_CK351_EFFECT_SIZE;
+        m_ledCount      = CM_KEYBOARD_CK351_LED_COUNT;
+    }
+    else
+    {
+        m_profileSize   = CM_KEYBOARD_V3_PROFILE_SIZE;
+        m_profileReg    = CM_KEYBOARD_V3_PROFILE_REG;
+        m_effectModeReg = CM_KEYBOARD_V3_EFFECT_MODE_REG;
+        m_effectSize    = CM_KEYBOARD_V3_EFFECT_SIZE;
+        m_ledCount      = CM_KEYBOARD_V3_LED_COUNT;
+    }
+
     _ReadActiveProfile();
 }
 
@@ -78,14 +95,14 @@ void CMKeyboardV3Controller::SetLeds(std::vector<led> leds, std::vector<RGBColor
     | byte[2-3] = data length                                   |
     | byte[4+]  = R, G, B, 0xFF for each LED                    |
     \*---------------------------------------------------------*/
-    const uint16_t nLength = CM_KEYBOARD_V3_LED_COUNT * 4;
+    const uint16_t nLength = (uint16_t)(m_ledCount * 4);
 
     std::vector<uint8_t> data =
     {
         0x00, 0x00, (uint8_t)(nLength & 0xFF), (uint8_t)(nLength >> 8)
     };
 
-    for(size_t i = 0; i < CM_KEYBOARD_V3_LED_COUNT; i++)
+    for(size_t i = 0; i < m_ledCount; i++)
     {
         data.push_back(RGBGetRValue(rgbColorMap[i]));
         data.push_back(RGBGetGValue(rgbColorMap[i]));
@@ -104,7 +121,36 @@ void CMKeyboardV3Controller::SetSingleLED(uint8_t /*in_led*/, RGBColor /*in_colo
 
 void CMKeyboardV3Controller::_SetEffectMode(uint8_t effectId)
 {
-    _WriteRegister(m_profileId * CM_KEYBOARD_V3_PROFILE_SIZE + CM_KEYBOARD_V3_EFFECT_MODE_REG, {effectId});
+    _WriteRegister(m_profileId * m_profileSize + m_effectModeReg, {effectId});
+}
+
+uint8_t CMKeyboardV3Controller::_GetEffectId(uint8_t modeValue)
+{
+    if(m_productId != COOLERMASTER_KEYBOARD_CK351_PID)
+    {
+        return(modeValue);
+    }
+
+    switch(modeValue)
+    {
+        case CM_KB_V3_STATIC:           return(CM_KB_CK351_STATIC);
+        case CM_KB_V3_WAVE:             return(CM_KB_CK351_WAVE);
+        case CM_KB_V3_CROSS:            return(CM_KB_CK351_CROSS);
+        case CM_KB_V3_REACTIVE_FADE:    return(CM_KB_CK351_REACTIVE_FADE);
+        case CM_KB_V3_CUSTOM:           return(CM_KB_CK351_CUSTOM);
+        case CM_KB_V3_STARS:            return(CM_KB_CK351_STARS);
+        case CM_KB_V3_SNOW:             return(CM_KB_CK351_SNOW);
+        case CM_KB_V3_CYCLE:            return(CM_KB_CK351_CYCLE);
+        case CM_KB_V3_BREATHE:          return(CM_KB_CK351_BREATHE);
+        case CM_KB_V3_RIPPLE:           return(CM_KB_CK351_RIPPLE);
+        case CM_KB_V3_REACTIVE_PUNCH:   return(CM_KB_CK351_REACTIVE_PUNCH);
+        case CM_KB_V3_HEARTBEAT:        return(CM_KB_CK351_HEARTBEAT);
+        case CM_KB_V3_FIREBALL:         return(CM_KB_CK351_FIREBALL);
+        case CM_KB_V3_CIRCLE_SPECTRUM:  return(CM_KB_CK351_CIRCLE_SPECTRUM);
+        case CM_KB_V3_WATER_RIPPLE:     return(CM_KB_CK351_WATER_RIPPLE);
+        case CM_KB_V3_OFF:              return(CM_KB_CK351_OFF);
+        default:                        return(modeValue);
+    }
 }
 
 /*---------------------------------------------------------*\
@@ -123,7 +169,7 @@ void CMKeyboardV3Controller::_ReadActiveProfile()
     {
     }
 
-    _SendCommand(CM_KB_V3_CMD_READ_REG, {CM_KEYBOARD_V3_PROFILE_REG & 0xFF, CM_KEYBOARD_V3_PROFILE_REG >> 8, 0x01, 0x00});
+    _SendCommand(CM_KB_V3_CMD_READ_REG, {(uint8_t)(m_profileReg & 0xFF), (uint8_t)(m_profileReg >> 8), 0x01, 0x00});
 
     if(hid_read_timeout(m_pDev, packet, m_writeSize - 1, CM_KEYBOARD_V3_READ_TIMEOUT) > 6 &&
        packet[0] == CM_KB_V3_CMD_READ_REG && packet[6] < CM_KEYBOARD_V3_PROFILE_COUNT)
@@ -227,7 +273,8 @@ void CMKeyboardV3Controller::SetMode(mode selectedMode)
     uint8_t cDirection  = 0;
     uint8_t cBackground = 0;
     uint8_t cIndex      = 0x06;
-    uint8_t effectId    = selectedMode.value;
+    uint8_t modeValue   = selectedMode.value;
+    uint8_t effectId    = _GetEffectId(modeValue);
 
     if(selectedMode.colors.size() >= 1)
     {
@@ -271,12 +318,12 @@ void CMKeyboardV3Controller::SetMode(mode selectedMode)
     /*---------------------------------------------------------*\
     | Direction is inverted for these modes.                    |
     \*---------------------------------------------------------*/
-    if(effectId == CM_KB_V3_CIRCLE_SPECTRUM || effectId == CM_KB_V3_REACTIVE_TORNADO)
+    if(modeValue == CM_KB_V3_CIRCLE_SPECTRUM || modeValue == CM_KB_V3_REACTIVE_TORNADO)
     {
         cDirection      = (cDirection == 0) ? 1 : 0;
     }
 
-    switch(effectId)
+    switch(modeValue)
     {
         case CM_KB_V3_SNOW:
             cIndex          = 0x07;
@@ -304,7 +351,7 @@ void CMKeyboardV3Controller::SetMode(mode selectedMode)
 
     _SetEffectMode(effectId);
 
-    if(effectId != CM_KB_V3_OFF)
+    if(modeValue != CM_KB_V3_OFF)
     {
         /*---------------------------------------------------------*\
         | byte[0]   = brightness                                    |
@@ -318,11 +365,15 @@ void CMKeyboardV3Controller::SetMode(mode selectedMode)
         {
             cBright, cBright, (uint8_t)(cSpeed | (cDirection << 4) | (cBackground << 6)),
             cColor1_R, cColor1_G, cColor1_B,
-            cColor2_R, cColor2_G, cColor2_B,
-            cIndex
+            cColor2_R, cColor2_G, cColor2_B
         };
 
-        _WriteRegister(m_profileId * CM_KEYBOARD_V3_PROFILE_SIZE + effectId * CM_KEYBOARD_V3_EFFECT_SIZE, data);
+        if(m_effectSize >= 10)
+        {
+            data.push_back(cIndex);
+        }
+
+        _WriteRegister(m_profileId * m_profileSize + effectId * m_effectSize, data);
     }
 }
 
@@ -388,6 +439,11 @@ void CMKeyboardV3Controller::InitializeModes(std::vector<mode> &modes)
 
     while(pCurrentMode->value != CM_KB_V3_NONE)
     {
+        if(m_productId == COOLERMASTER_KEYBOARD_CK351_PID && pCurrentMode->value == CM_KB_V3_REACTIVE_TORNADO)
+        {
+            pCurrentMode++;
+            continue;
+        }
         mode m;
 
         m.name           = std::string(pCurrentMode->name);

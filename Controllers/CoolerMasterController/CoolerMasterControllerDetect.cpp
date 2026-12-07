@@ -239,6 +239,7 @@ DetectedControllers DetectCoolerMasterV3Keyboards(hid_device_info* info, const s
     {
         switch(info->product_id)
         {
+            case COOLERMASTER_KEYBOARD_CK351_PID:
             case COOLERMASTER_KEYBOARD_CK721_PID:
             case COOLERMASTER_KEYBOARD_CK721_DONGLE_PID:
             case COOLERMASTER_KEYBOARD_CK721LINE_PID:
@@ -436,6 +437,7 @@ REGISTER_HID_DETECTOR_IPU("Cooler Master MK721",                    DetectCooler
 REGISTER_HID_DETECTOR_IPU("Cooler Master MK721",                    DetectCoolerMasterV3Keyboards,  COOLERMASTER_VID,   COOLERMASTER_KEYBOARD_MK721_DONGLE_PID,   3,      0xFF0A, 1);
 REGISTER_HID_DETECTOR_IPU("Cooler Master MK730",                    DetectCoolerMasterV2Keyboards,  COOLERMASTER_VID,   COOLERMASTER_KEYBOARD_MK730_PID,          1,      0xFF00, 1);
 REGISTER_HID_DETECTOR_IPU("Cooler Master MK750",                    DetectCoolerMasterV2Keyboards,  COOLERMASTER_VID,   COOLERMASTER_KEYBOARD_MK750_PID,          1,      0xFF00, 1);
+REGISTER_HID_DETECTOR_IPU("Cooler Master CK351",                    DetectCoolerMasterV3Keyboards,  COOLERMASTER_VID,   COOLERMASTER_KEYBOARD_CK351_PID,          3,      0xFF00, 2);
 REGISTER_HID_DETECTOR_IPU("Cooler Master CK530",                    DetectCoolerMasterV2Keyboards,  COOLERMASTER_VID,   COOLERMASTER_KEYBOARD_CK530_PID,          1,      0xFF00, 1);
 REGISTER_HID_DETECTOR_IPU("Cooler Master CK530 V2",                 DetectCoolerMasterV2Keyboards,  COOLERMASTER_VID,   COOLERMASTER_KEYBOARD_CK530_V2_PID,       1,      0xFF00, 1);
 REGISTER_HID_DETECTOR_IPU("Cooler Master CK550 V2",                 DetectCoolerMasterV2Keyboards,  COOLERMASTER_VID,   COOLERMASTER_KEYBOARD_CK550_V2_PID,       1,      0xFF00, 1);
