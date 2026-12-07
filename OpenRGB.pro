@@ -314,6 +314,7 @@ TRANSLATIONS +=                                                                 
     qt/i18n/OpenRGB_es_ES.ts                                                                    \
     qt/i18n/OpenRGB_fr_FR.ts                                                                    \
     qt/i18n/OpenRGB_hr_HR.ts                                                                    \
+    qt/i18n/OpenRGB_hu_HU.ts                                                                    \
     qt/i18n/OpenRGB_it_IT.ts                                                                    \
     qt/i18n/OpenRGB_ja_JP.ts                                                                    \
     qt/i18n/OpenRGB_ko_KR.ts                                                                    \
