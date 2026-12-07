@@ -29,6 +29,56 @@ static void OpenRGBDevicePageSettingsManagerCallback(void * this_ptr, unsigned i
     }
 }
 
+static bool TryGetUniformLEDColor(RGBController* device, unsigned int start_idx, unsigned int count, RGBColor& out_color)
+{
+    if(count == 0)
+    {
+        return false;
+    }
+
+    bool has_named_leds = false;
+    for(unsigned int i = 0; i < count; i++)
+    {
+        if(!device->GetLEDName(start_idx + i).empty())
+        {
+            has_named_leds = true;
+            break;
+        }
+    }
+
+    bool     found       = false;
+    RGBColor first_color = 0;
+
+    for(unsigned int i = 0; i < count; i++)
+    {
+        unsigned int idx = start_idx + i;
+
+        if(has_named_leds && device->GetLEDName(idx).empty())
+        {
+            continue;
+        }
+
+        RGBColor led_color = device->GetColor(idx);
+
+        if(!found)
+        {
+            first_color = led_color;
+            found       = true;
+        }
+        else if(led_color != first_color)
+        {
+            return false;
+        }
+    }
+
+    if(found)
+    {
+        out_color = first_color;
+    }
+
+    return found;
+}
+
 static void UpdateCallback(void * this_ptr, unsigned int update_reason, void * /*controller_ptr*/)
 {
     OpenRGBDevicePage * this_obj = (OpenRGBDevicePage *)this_ptr;
@@ -865,6 +915,11 @@ void OpenRGBDevicePage::UpdateLEDUi()
                             ui->DeviceViewBox->ClearSelection();
                             ui->DeviceViewBox->blockSignals(false);
                         }
+
+                        if(!multiple && device->GetLEDCount() > 1)
+                        {
+                            updateColor = TryGetUniformLEDColor(device, 0, device->GetLEDCount(), color);
+                        }
                     }
 
                     /*-------------------------------------*\
@@ -908,6 +963,11 @@ void OpenRGBDevicePage::UpdateLEDUi()
                             ui->DeviceViewBox->blockSignals(true);
                             ui->DeviceViewBox->SelectZone(selected_zone);
                             ui->DeviceViewBox->blockSignals(false);
+                        }
+
+                        if(device->GetLEDsInZone(selected_zone) > 1)
+                        {
+                            updateColor = TryGetUniformLEDColor(device, device->GetZoneStartIndex(selected_zone), device->GetLEDsInZone(selected_zone), color);
                         }
                     }
 
@@ -962,6 +1022,12 @@ void OpenRGBDevicePage::UpdateLEDUi()
                             ui->DeviceViewBox->SelectSegment(selected_zone, selected_segment);
                             ui->DeviceViewBox->blockSignals(false);
                         }
+
+                        if(device->GetZoneSegmentLEDsCount(selected_zone, selected_segment) > 1)
+                        {
+                            unsigned int segment_start = device->GetZoneStartIndex(selected_zone) + device->GetZoneSegmentStartIndex(selected_zone, selected_segment);
+                            updateColor = TryGetUniformLEDColor(device, segment_start, device->GetZoneSegmentLEDsCount(selected_zone, selected_segment), color);
+                        }
                     }
 
                     /*-------------------------------------*\
@@ -1006,9 +1072,14 @@ void OpenRGBDevicePage::UpdateLEDUi()
                 \*-----------------------------------------*/
                 if(updateColor)
                 {
-                    current_color.setRgb(RGBGetRValue(color), RGBGetGValue(color), RGBGetBValue(color));
+                    RGBColor shown_color = ToRGBColor(current_color.red(), current_color.green(), current_color.blue());
 
-                    UpdateColorUi();
+                    if(!current_color.isValid() || (color != shown_color))
+                    {
+                        current_color.setRgb(RGBGetRValue(color), RGBGetGValue(color), RGBGetBValue(color));
+
+                        UpdateColorUi();
+                    }
                 }
 
             }
