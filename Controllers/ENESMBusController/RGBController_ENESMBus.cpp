@@ -57,6 +57,11 @@ RGBController_ENESMBus::RGBController_ENESMBus(ENESMBusController * controller_p
     location                    = controller->GetLocation();
     type                        = controller->GetType();
 
+    if(type == DEVICE_TYPE_DRAM)
+    {
+        flags |= CONTROLLER_FLAG_MANUALLY_CONFIGURABLE_NAME;
+    }
+
     if((version.find("DIMM_LED") != std::string::npos) || (version.find("AUDA") != std::string::npos) )
     {
         vendor                  = "ENE";
