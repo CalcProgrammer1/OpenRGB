@@ -39,24 +39,6 @@
       <string>Device-Specific Configuration</string>
      </property>
      <layout class="QGridLayout" name="gridLayout_2">
-      <item row="2" column="0">
-       <layout class="QHBoxLayout" name="HorizontalLayoutButtonBox">
-        <item>
-         <widget class="QPushButton" name="ButtonResetDeviceConfiguration">
-          <property name="text">
-           <string>Reset Device Configuration</string>
-          </property>
-         </widget>
-        </item>
-        <item>
-         <widget class="QDialogButtonBox" name="ButtonBox">
-          <property name="standardButtons">
-           <set>QDialogButtonBox::StandardButton::Cancel|QDialogButtonBox::StandardButton::Ok</set>
-          </property>
-         </widget>
-        </item>
-       </layout>
-      </item>
       <item row="0" column="0">
        <widget class="QScrollArea" name="ScrollAreaDeviceConfiguration">
         <property name="widgetResizable">
@@ -77,6 +59,24 @@
       </item>
      </layout>
     </widget>
+   </item>
+   <item row="2" column="0">
+    <layout class="QHBoxLayout" name="HorizontalLayoutButtonBox">
+     <item>
+      <widget class="QPushButton" name="ButtonResetDeviceConfiguration">
+       <property name="text">
+        <string>Reset Device Configuration</string>
+       </property>
+      </widget>
+     </item>
+     <item>
+      <widget class="QDialogButtonBox" name="ButtonBox">
+       <property name="standardButtons">
+        <set>QDialogButtonBox::StandardButton::Cancel|QDialogButtonBox::StandardButton::Ok</set>
+       </property>
+      </widget>
+     </item>
+    </layout>
    </item>
   </layout>
  </widget>
