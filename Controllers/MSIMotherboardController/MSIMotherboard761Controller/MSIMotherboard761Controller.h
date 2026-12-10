@@ -122,7 +122,8 @@ public:
     {
         DIRECT_MODE_DISABLED,
         DIRECT_MODE_PER_LED,
-        DIRECT_MODE_ZONE_BASED
+        DIRECT_MODE_ZONE_BASED,
+        DIRECT_MODE_SELECT_ALL
     };
 
     DIRECT_MODE     GetSupportedDirectMode()
@@ -154,6 +155,8 @@ private:
     MSI_MODE                                                current_mode;
     int                                                     numof_pipe1_leds;
     int                                                     numof_pipe3_leds;
+    DIRECT_MODE                                             per_led_mode;
+    bool                                                    select_all_active;
 
     bool            ReadSettings();
     bool            ReadFwVersion();
@@ -174,5 +177,7 @@ private:
             (
             MSI_ZONE zone
             );
+    FeaturePacket_Zone_761* GetZonePacket(MSI_ZONE zone);
+    void            UpdateSelectAll();
     void            SelectPerLedProtocol();
 };

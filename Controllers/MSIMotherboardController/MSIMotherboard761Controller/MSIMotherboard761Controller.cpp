@@ -14,6 +14,7 @@
 \*---------------------------------------------------------*/
 
 #include <chrono>
+#include <cstring>
 #include <thread>
 #include <vector>
 #include "LogManager.h"
@@ -21,6 +22,7 @@
 #include "StringUtils.h"
 
 #define NUM_CONFS sizeof(board_configs) / sizeof(mystic_light_761_config)
+#define NUM_SELECT_ALL_ZONES sizeof(select_all_zones) / sizeof(MSI_ZONE)
 #define COLOR_BLACK {0, 0, 0}
 #define IS_JARGB(X) (X == MSI_ZONE_JARGB_1 || X == MSI_ZONE_JARGB_2 || X == MSI_ZONE_JARGB_3)
 #define GET_CHAR_PTR_REF(X) (unsigned char *) &(X)
@@ -164,7 +166,7 @@ static const mystic_light_761_config board_configs[] =
     { &(board_names[36]), 0,  0,  0, 1, &zone_set1,  MSIMotherboard761Controller::DIRECT_MODE_ZONE_BASED },     // MSI PRO B850-S EVO WIFI (MS-7E97)
     { &(board_names[37]), 0,  0,  0, 1, &zone_set1,  MSIMotherboard761Controller::DIRECT_MODE_ZONE_BASED },     // MSI B850M GAMING WIFI6E (MS-7E87)
     { &(board_names[38]), 0,  0,  0, 1, &zone_set1,  MSIMotherboard761Controller::DIRECT_MODE_ZONE_BASED },     // MSI PRO B840-P WIFI (MS-7E57)
-    { &(board_names[39]), 0,  6,  2, 1, &zone_set3,  MSIMotherboard761Controller::DIRECT_MODE_ZONE_BASED },     // MSI MEG X870E ACE MAX (MS-7E85)
+    { &(board_names[39]), 0,  6,  2, 1, &zone_set3,  MSIMotherboard761Controller::DIRECT_MODE_SELECT_ALL },     // MSI MEG X870E ACE MAX (MS-7E85)
     { &(board_names[40]), 0,  0,  0, 1, &zone_set1,  MSIMotherboard761Controller::DIRECT_MODE_ZONE_BASED },     // MSI B850 GAMING PRO WIFI6E (MS-7E89)
     { &(board_names[41]), 0,  0,  0, 1, &zone_set1,  MSIMotherboard761Controller::DIRECT_MODE_ZONE_BASED },     // MSI PRO B860-P WIFI (MS-7E41)
     { &(board_names[42]), 0,  0,  0, 1, &zone_set1,  MSIMotherboard761Controller::DIRECT_MODE_ZONE_BASED },     // MSI MAG X870E TOMAHAWK MAX WIFI (MS-7E59)
@@ -191,6 +193,19 @@ enum MSI_ZONE setup_map [] =
         MSI_ZONE_ON_BOARD_LED_4,
         MSI_ZONE_ON_BOARD_LED_5,
 
+};
+
+/*---------------------------------------------------------*\
+| Zones driven by one select all report.  The board reads   |
+| them in this order, not in setup row order.               |
+\*---------------------------------------------------------*/
+static const MSI_ZONE select_all_zones[] =
+{
+    MSI_ZONE_J_PIPE_1,
+    MSI_ZONE_J_PIPE_3,
+    MSI_ZONE_JARGB_1,
+    MSI_ZONE_JARGB_2,
+    MSI_ZONE_JARGB_3,
 };
 
 int get_zone_setup_index(MSI_ZONE index)
@@ -326,6 +341,8 @@ MSIMotherboard761Controller::MSIMotherboard761Controller(hid_device* handle, con
         current_mode            = MSI_MODE_DIRECT_DUMMY;
         numof_pipe1_leds    = board_config->numof_pipe1_leds;
         numof_pipe3_leds    = board_config->numof_pipe3_leds;
+        per_led_mode        = board_config->per_led_mode;
+        select_all_active   = false;
         unsigned int max    = 0;
 
         for(std::size_t i = 0; i < board_config->supported_zones[0].size(); i++)
@@ -707,6 +724,65 @@ bool MSIMotherboard761Controller::Update
     }
 
     /*-----------------------------------------------------*\
+    | The board takes around 90ms for each report, so send  |
+    | all select all zones in one report when possible      |
+    \*-----------------------------------------------------*/
+    if(select_all_active)
+    {
+        FeaturePacket_PerLED_761    select_all;
+        unsigned int                offset      = 0;
+        bool                        dirty       = false;
+
+        select_all.hdr0 = 0x06;
+        select_all.hdr1 = 0x00;
+        memset(select_all.colors, 0, sizeof(select_all.colors));
+
+        for(unsigned int i = 0; i < NUM_SELECT_ALL_ZONES; i++)
+        {
+            FeaturePacket_Zone_761* packet = GetZonePacket(select_all_zones[i]);
+
+            memcpy(&select_all.colors[offset * 3], packet->packet.colors, packet->packet.hdr2 * 3);
+            offset += packet->packet.hdr2;
+
+            if(packet->dirty)
+            {
+                dirty = true;
+            }
+        }
+
+        select_all.hdr2 = (unsigned char)offset;
+
+        if(dirty)
+        {
+            if(hid_send_feature_report(dev, GET_CHAR_PTR_REF(select_all), sizeof(FeaturePacket_PerLED_761)) < 0)
+            {
+                flag = false;
+            }
+            else
+            {
+                for(unsigned int i = 0; i < NUM_SELECT_ALL_ZONES; i++)
+                {
+                    GetZonePacket(select_all_zones[i])->dirty = false;
+                }
+            }
+        }
+
+        if(data->jaf.dirty)
+        {
+            if(hid_send_feature_report(dev, GET_CHAR_PTR_REF(data->jaf.packet), sizeof(FeaturePacket_PerLED_761)) < 0)
+            {
+                flag = false;
+            }
+            else
+            {
+                data->jaf.dirty = false;
+            }
+        }
+
+        return flag;
+    }
+
+    /*-----------------------------------------------------*\
     | Only send changed zones on boards with JPIPE1 so     |
     | updating onboard LEDs does not clear the headers.    |
     \*-----------------------------------------------------*/
@@ -1027,6 +1103,8 @@ void MSIMotherboard761Controller::SetZoneLEDCount
     }
 
     packet->packet.hdr2 = led_num;
+
+    UpdateSelectAll();
 }
 
 void MSIMotherboard761Controller::SendConfiguration()
@@ -1046,6 +1124,85 @@ void MSIMotherboard761Controller::SendConfiguration()
     }
 
     setup_dirty = false;
+}
+
+FeaturePacket_Zone_761* MSIMotherboard761Controller::GetZonePacket
+    (
+    MSI_ZONE zone
+    )
+{
+    switch(zone)
+    {
+        case MSI_ZONE_JAF:
+            return &data->jaf;
+        case MSI_ZONE_JARGB_1:
+            return &data->jargb1;
+        case MSI_ZONE_JARGB_2:
+            return &data->jargb2;
+        case MSI_ZONE_JARGB_3:
+            return &data->jargb3;
+        case MSI_ZONE_J_PIPE_1:
+            return &data->jpipe1;
+        case MSI_ZONE_J_PIPE_3:
+            return &data->jpipe3;
+        case MSI_ZONE_J_RGB_1:
+            return &data->jrgb1;
+        default:
+            return nullptr;
+    }
+}
+
+void MSIMotherboard761Controller::UpdateSelectAll()
+{
+    unsigned int    num_leds    = 0;
+    bool            active;
+
+    if(!dev)
+    {
+        return;
+    }
+
+    for(unsigned int i = 0; i < NUM_SELECT_ALL_ZONES; i++)
+    {
+        num_leds += GetZonePacket(select_all_zones[i])->packet.hdr2;
+    }
+
+    /*-----------------------------------------------------*\
+    | Fall back to one report per zone if the zones do not  |
+    | fit in a single report                                |
+    \*-----------------------------------------------------*/
+    active = (per_led_mode == DIRECT_MODE_SELECT_ALL) && (num_leds <= (NUM_LEDS_761 / 3));
+
+    /*-----------------------------------------------------*\
+    | JPIPE1 always uses the select all area, so only the   |
+    | other zones are switched.  Hardware modes keep their  |
+    | own options in this byte.                             |
+    \*-----------------------------------------------------*/
+    for(std::size_t i = 0; direct_mode && (i < supported_zones->size()); i++)
+    {
+        MSI_ZONE zone = (*supported_zones)[i];
+
+        if(IS_JARGB(zone) || (zone == MSI_ZONE_J_PIPE_3))
+        {
+            unsigned char option = active ? 0x95 : 0x15;
+
+            if(setup_data[ARRAY_ROW(zone, 15)] != option)
+            {
+                setup_data[ARRAY_ROW(zone, 15)] = option;
+                setup_dirty                     = true;
+            }
+        }
+    }
+
+    if(active != select_all_active)
+    {
+        select_all_active = active;
+
+        for(unsigned int i = 0; i < NUM_SELECT_ALL_ZONES; i++)
+        {
+            GetZonePacket(select_all_zones[i])->dirty = true;
+        }
+    }
 }
 
 void MSIMotherboard761Controller::SetDirectMode
@@ -1074,6 +1231,7 @@ void MSIMotherboard761Controller::SetDirectMode
                 setup_data[ARRAY_ROW_RAW(idx, 15)] = get_direct_mode_option(zone);
             }
         }
+        UpdateSelectAll();
         setup_data[SETUP_ARRAY_SIZE - 1] = 0x00;
         setup_dirty = true;
         SendConfiguration();
