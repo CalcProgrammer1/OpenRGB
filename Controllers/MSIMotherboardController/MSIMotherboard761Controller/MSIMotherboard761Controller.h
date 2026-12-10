@@ -153,6 +153,7 @@ private:
     bool                                                    global_switch_checked;
     MSI_MODE                                                current_mode;
     int                                                     numof_pipe1_leds;
+    int                                                     numof_pipe3_leds;
 
     bool            ReadSettings();
     bool            ReadFwVersion();

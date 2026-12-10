@@ -270,6 +270,7 @@ struct FeaturePacket_761
     FeaturePacket_Zone_761 jargb3;
     FeaturePacket_Zone_761 jaf;
     FeaturePacket_Zone_761 jpipe1;
+    FeaturePacket_Zone_761 jpipe3;
     FeaturePacket_Zone_761 jrgb1;
 };
 

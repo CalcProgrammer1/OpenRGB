@@ -29,6 +29,7 @@ const ZoneDescription led_zones[] =
     ZoneDescription{ "JARGB 3",     MSI_ZONE_JARGB_3 },
     ZoneDescription{ "JRGB 1",      MSI_ZONE_J_RGB_1 },
     ZoneDescription{ "IO Shield",   MSI_ZONE_J_PIPE_1 },
+    ZoneDescription{ "M.2 Shield",  MSI_ZONE_J_PIPE_3 },
 };
 
 static std::vector<const ZoneDescription*> zone_description;
