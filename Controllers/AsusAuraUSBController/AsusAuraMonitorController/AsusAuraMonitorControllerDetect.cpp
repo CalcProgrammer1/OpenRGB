@@ -26,6 +26,7 @@
 #define AURA_ROG_STRIX_XG27W_PID                    0x1933
 #define AURA_ROG_STRIX_XG32VC_PID                   0x1968
 #define AURA_ROG_PG32UQ_PID                         0x19B9
+#define AURA_ROG_STRIX_XG32VQ_PID                   0x186E
 
 DetectedControllers DetectAsusAuraUSBMonitor(hid_device_info* info, const std::string& name)
 {
@@ -54,3 +55,4 @@ REGISTER_HID_DETECTOR_PU("ASUS ROG Strix XG279Q",   DetectAsusAuraUSBMonitor,   
 REGISTER_HID_DETECTOR_PU("ASUS ROG Strix XG27W",    DetectAsusAuraUSBMonitor,   AURA_USB_VID, AURA_ROG_STRIX_XG27W_PID,     0xFFA0, 1);
 REGISTER_HID_DETECTOR_PU("ASUS ROG Strix XG32VC",   DetectAsusAuraUSBMonitor,   AURA_USB_VID, AURA_ROG_STRIX_XG32VC_PID,    0xFFA0, 1);
 REGISTER_HID_DETECTOR_PU("ASUS ROG PG32UQ",         DetectAsusAuraUSBMonitor,   AURA_USB_VID, AURA_ROG_PG32UQ_PID,          0xFFA0, 1);
+REGISTER_HID_DETECTOR_PU("ASUS ROG Strix XG32VQ",   DetectAsusAuraUSBMonitor,   AURA_USB_VID, AURA_ROG_STRIX_XG32VQ_PID,    0xFFA0, 1);

@@ -22,6 +22,7 @@ enum
     AURA_ROG_STRIX_XG27W_PID    = 0x1933,
     AURA_ROG_STRIX_XG32VC_PID   = 0x1968,
     AURA_ROG_PG32UQ_PID         = 0x19B9,
+    AURA_ROG_STRIX_XG32VQ_PID   = 0x186E,
 };
 
 class AuraMonitorController
