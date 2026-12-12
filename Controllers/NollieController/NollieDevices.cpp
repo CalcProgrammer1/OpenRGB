@@ -176,6 +176,56 @@ static const nollie_device nollie8_plus =
 };
 
 /*---------------------------------------------------------*\
+| NollieOS 3 firmware (VID 0x3A59, including Nollie 8 Plus  |
+| above). Driven over the USB CDC serial port, see          |
+| NollieCDCController.                                      |
+\*---------------------------------------------------------*/
+static const nollie_device nollie1_os3 =
+{
+    NOLLIERGBOS_3_VID,
+    NOLLIE1_OS2_1_PID,
+    1,
+    630,
+    dflt
+};
+
+static const nollie_device nollie8_os3 =
+{
+    NOLLIERGBOS_3_VID,
+    NOLLIE8_OS2_1_PID,
+    8,
+    126,
+    dflt
+};
+
+static const nollie_device nollie16_os3 =
+{
+    NOLLIERGBOS_3_VID,
+    NOLLIE16_OS2_1_PID,
+    16,
+    NOLLIE_HS_CH_LED_NUM,
+    n16
+};
+
+static const nollie_device nollie32_os3 =
+{
+    NOLLIERGBOS_3_VID,
+    NOLLIE32_OS2_1_PID,
+    32,
+    NOLLIE_HS_CH_LED_NUM,
+    ch32
+};
+
+static const nollie_device nollie16_plus =
+{
+    NOLLIERGBOS_3_VID,
+    NOLLIE16_PLUS_PID,
+    16,
+    NOLLIE_HS_CH_LED_NUM,
+    dflt
+};
+
+/*---------------------------------------------------------*\
 | Nollie Device List                                        |
 \*---------------------------------------------------------*/
 static const nollie_device* device_list[] =
@@ -197,6 +247,11 @@ static const nollie_device* device_list[] =
     &prism8_os2_1,
     &nollie1_os2_1,
     &nollie8_plus,
+    &nollie1_os3,
+    &nollie8_os3,
+    &nollie16_os3,
+    &nollie32_os3,
+    &nollie16_plus,
 };
 
 const unsigned int      NOLLIE_NUM_DEVICES = (sizeof(device_list) / sizeof(device_list[ 0 ]));
