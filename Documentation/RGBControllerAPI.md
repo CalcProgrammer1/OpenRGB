@@ -149,6 +149,8 @@ The Value has no defined functionality in the RGBController API and is provided 
 
 The Zone structure contains information about a zone.  A zone is a logical grouping of LEDs defined by the RGBController implementation.  LEDs in a zone must be contiguous in the RGBController's LEDs/Colors vectors.
 
+If the user can only select a single color for the whole device, prefer one zone with one logical LED over mode-specific colors, even when the protocol cannot address individual LEDs. This is especially important for devices that support software streaming (Direct mode), where clients update LED colors. Only consider leaving the zones and LEDs vectors empty when the device has no user-selectable colors.
+
 * Zone Name
 * Zone Display Name
 * Zone Type
