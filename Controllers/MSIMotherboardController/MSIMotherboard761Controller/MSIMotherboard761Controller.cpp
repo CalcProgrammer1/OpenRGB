@@ -13,6 +13,8 @@
 |   SPDX-License-Identifier: GPL-2.0-or-later               |
 \*---------------------------------------------------------*/
 
+#include <chrono>
+#include <thread>
 #include <vector>
 #include "LogManager.h"
 #include "MSIMotherboard761Controller.h"
@@ -22,8 +24,8 @@
 #define COLOR_BLACK {0, 0, 0}
 #define IS_JARGB(X) (X == MSI_ZONE_JARGB_1 || X == MSI_ZONE_JARGB_2 || X == MSI_ZONE_JARGB_3)
 #define GET_CHAR_PTR_REF(X) (unsigned char *) &(X)
-#define ARRAY_ROW(X, Y) get_zone_setup_index(X)*16 + Y
-#define ARRAY_ROW_RAW(X, Y) X*16 + Y
+#define ARRAY_ROW(X, Y) (get_zone_setup_index(X) * 16 + (Y))
+#define ARRAY_ROW_RAW(X, Y) ((X) * 16 + (Y))
 #define SETUP_ARRAY_SIZE 290
 
 struct mystic_light_761_config
@@ -52,6 +54,15 @@ static const std::vector<MSI_ZONE> zone_set2 =
     MSI_ZONE_JARGB_2,
     MSI_ZONE_JARGB_3,
     MSI_ZONE_J_PIPE_1,
+};
+
+static const std::vector<MSI_ZONE> zone_set_jrgb1 =
+{
+    MSI_ZONE_JAF,
+    MSI_ZONE_JARGB_1,
+    MSI_ZONE_JARGB_2,
+    MSI_ZONE_JARGB_3,
+    MSI_ZONE_J_RGB_1,
 };
 
 static const std::string board_names[] =
@@ -135,7 +146,7 @@ static const mystic_light_761_config board_configs[] =
     { &(board_names[28]), 0,  0,  0, 1, &zone_set1,  MSIMotherboard761Controller::DIRECT_MODE_ZONE_BASED },     // MSI B850 GAMING PLUS WIFI PZ (MS-7E75)
     { &(board_names[29]), 0,  0,  0, 1, &zone_set1,  MSIMotherboard761Controller::DIRECT_MODE_ZONE_BASED },     // MSI MAG X870E TOMAHAWK MAX WIFI PZ (MS-7E84)
     { &(board_names[30]), 0,  0,  0, 1, &zone_set1,  MSIMotherboard761Controller::DIRECT_MODE_ZONE_BASED },     // MSI PRO B850M-A WIFI PZ (MS-7E78)
-    { &(board_names[31]), 0,  0,  0, 1, &zone_set1,  MSIMotherboard761Controller::DIRECT_MODE_ZONE_BASED },     // MSI B850MPOWER (MS-7E83)
+    { &(board_names[31]), 0,  0,  0, 1, &zone_set_jrgb1, MSIMotherboard761Controller::DIRECT_MODE_PER_LED },     // MSI B850MPOWER (MS-7E83)
     { &(board_names[32]), 0,  0,  0, 1, &zone_set1,  MSIMotherboard761Controller::DIRECT_MODE_ZONE_BASED },     // MSI B840M GAMING WIFI6E (MS-7E76)
     { &(board_names[33]), 0,  0,  0, 1, &zone_set1,  MSIMotherboard761Controller::DIRECT_MODE_ZONE_BASED },     // MSI PRO B850M-A WIFI (MS-7E66)
     { &(board_names[34]), 0,  0,  0, 1, &zone_set1,  MSIMotherboard761Controller::DIRECT_MODE_ZONE_BASED },     // MSI PRO B850-S WIFI6E (MS-7E80)
@@ -183,6 +194,34 @@ int get_zone_setup_index(MSI_ZONE index)
         }
     }
     return -1;
+}
+
+static unsigned char msi_mode_to_761_hw_mode(MSI_MODE mode)
+{
+    switch(mode)
+    {
+        case MSI_MODE_DISABLE:
+            return 0x00;
+        case MSI_MODE_COLOR_WAVE:
+            return 0x01;
+        case MSI_MODE_STATIC:
+            return 0x02;
+        case MSI_MODE_FIRE:
+            return 0x03;
+        case MSI_MODE_BREATHING:
+            return 0x04;
+        case MSI_MODE_COLOR_RING:
+            return 0x05;
+        case MSI_MODE_LIGHTNING:
+            return 0x06;
+        /* 0x07 (Recreation) requires host-driven EP2 audio level frames and is not exposed. */
+        case MSI_MODE_METEOR:
+            return 0x08;
+        case MSI_MODE_DIRECT_DUMMY:
+            return 0x09;
+        default:
+            return 0x02;
+    }
 }
 
 // Copying from signal plugin
@@ -255,6 +294,9 @@ MSIMotherboard761Controller::MSIMotherboard761Controller(hid_device* handle, con
     if(board_config != nullptr)
     {
         supported_zones     = (std::vector<MSI_ZONE>*) board_config->supported_zones;
+        direct_mode         = true;
+        gen1_initialized    = false;
+        current_mode        = MSI_MODE_DIRECT_DUMMY;
         numof_pipe1_leds    = board_config->numof_pipe1_leds;
         unsigned int max    = 0;
 
@@ -334,25 +376,30 @@ MSIMotherboard761Controller::MSIMotherboard761Controller(hid_device* handle, con
             data->jargb2.zone           = MSI_ZONE_JARGB_2;
             data->jargb3.zone           = MSI_ZONE_JARGB_3;
             data->jpipe1.zone           = MSI_ZONE_J_PIPE_1;
+            data->jrgb1.zone            = MSI_ZONE_J_RGB_1;
 
             data->jaf.packet.hdr0       = 0x08;
             data->jargb1.packet.hdr0    = 0x04;
             data->jargb2.packet.hdr0    = 0x04;
             data->jargb3.packet.hdr0    = 0x04;
             data->jpipe1.packet.hdr0    = 0x06;
+            data->jrgb1.packet.hdr0     = 0x02;
 
             data->jaf.packet.hdr1       = 0x00;
             data->jargb1.packet.hdr1    = 0x00;
             data->jargb2.packet.hdr1    = 0x01;
             data->jargb3.packet.hdr1    = 0x02;
             data->jpipe1.packet.hdr1    = 0x00;
+            data->jrgb1.packet.hdr1     = 0x00;
 
             init_packet(&data->jaf);
             init_packet(&data->jargb1);
             init_packet(&data->jargb2);
             init_packet(&data->jargb3);
             init_packet(&data->jpipe1);
-            data->jpipe1.packet.hdr2 = numof_pipe1_leds;
+            init_packet(&data->jrgb1);
+            data->jpipe1.packet.hdr2    = numof_pipe1_leds;
+            data->jrgb1.packet.hdr2     = 1;
         }
 
         /*-------------------------------------------------*\
@@ -395,16 +442,124 @@ MSIMotherboard761Controller::~MSIMotherboard761Controller()
     zone_configs.clear();
 }
 
+bool MSIMotherboard761Controller::HasZone(MSI_ZONE zone)
+{
+    if(!supported_zones)
+    {
+        return false;
+    }
+
+    for(std::size_t i = 0; i < supported_zones->size(); i++)
+    {
+        if((*supported_zones)[i] == zone)
+        {
+            return true;
+        }
+    }
+
+    return false;
+}
+
+void MSIMotherboard761Controller::EnsureGlobalSwitch()
+{
+    if(!dev)
+    {
+        return;
+    }
+
+    unsigned char buf[64];
+    memset(buf, 0, sizeof(buf));
+    buf[0] = 0x01;
+    buf[1] = 0xBA;
+
+    if(hid_write(dev, buf, sizeof(buf)) > 0)
+    {
+        memset(buf, 0, sizeof(buf));
+        if(hid_read_timeout(dev, buf, sizeof(buf), 50) > 0 && buf[1] == 0x5A && buf[6] == 0)
+        {
+            memset(buf, 0, sizeof(buf));
+            buf[0] = 0x01;
+            buf[1] = 0xBB;
+            buf[6] = 0x01;
+
+            if(hid_write(dev, buf, sizeof(buf)) > 0)
+            {
+                hid_read_timeout(dev, buf, sizeof(buf), 50);
+            }
+        }
+    }
+}
+
+void MSIMotherboard761Controller::DisableGen2OnPorts()
+{
+    if(!dev)
+    {
+        return;
+    }
+
+    for(unsigned char port = 0; port < 4; port++)
+    {
+        unsigned char buf[64];
+        memset(buf, 0, sizeof(buf));
+        buf[0] = 0x01;
+        buf[1] = 0x84;
+        buf[6] = port;
+        buf[7] = 0x00;
+
+        if(hid_write(dev, buf, sizeof(buf)) > 0)
+        {
+            hid_read_timeout(dev, buf, sizeof(buf), 50);
+        }
+    }
+}
+
+bool MSIMotherboard761Controller::EnsureGen1Ready()
+{
+    if(gen1_initialized || !dev)
+    {
+        return false;
+    }
+
+    EnsureGlobalSwitch();
+    DisableGen2OnPorts();
+    gen1_initialized = true;
+    setup_dirty      = true;
+    return true;
+}
+
 void MSIMotherboard761Controller::SetMode
     (
-    MSI_ZONE        /*zone*/,
-    MSI_MODE        /*mode*/,
-    MSI_SPEED       /*speed*/,
-    MSI_BRIGHTNESS  /*brightness*/,
-    bool            /*rainbow_color*/
+    MSI_ZONE        zone,
+    MSI_MODE        mode,
+    MSI_SPEED       speed,
+    MSI_BRIGHTNESS  brightness,
+    bool            rainbow_color,
+    bool            direction
     )
 {
-    return; // Only supporting direct for now
+    int idx = get_zone_setup_index(zone);
+    if(idx < 0 || !setup_data)
+    {
+        return;
+    }
+
+    unsigned char hw_mode   = msi_mode_to_761_hw_mode(mode);
+    current_mode            = mode;
+
+    unsigned char bri = (unsigned char)((brightness + 1) / 2);
+    if(bri > 5)
+    {
+        bri = 5;
+    }
+    unsigned char spd       = (unsigned char)(speed & 0x03);
+    unsigned char user_flag = rainbow_color ? 0x00 : 0x20;
+    unsigned char dir_flag  = direction ? 0x40 : 0x00;
+    unsigned char opt2      = (unsigned char)(dir_flag | user_flag | ((bri & 0x07) << 2) | spd);
+
+    setup_data[ARRAY_ROW_RAW(idx, 1)]  = hw_mode;
+    setup_data[ARRAY_ROW_RAW(idx, 14)] = 0x00; /* Option1: ColorCount = 1 */
+    setup_data[ARRAY_ROW_RAW(idx, 15)] = opt2;
+    setup_dirty = true;
 }
 
 std::string MSIMotherboard761Controller::GetDeviceName()
@@ -447,13 +602,39 @@ bool MSIMotherboard761Controller::ReadSettings()
 
 bool MSIMotherboard761Controller::Update
     (
-    bool /*save*/
+    bool save
     )
 {
-    bool flag = true;
-    FeaturePacket_Zone_761* packets[] = { &data->jaf, &data->jargb1, &data->jargb2, &data->jargb3, &data->jpipe1 };
+    bool flag             = true;
+    bool just_initialized = EnsureGen1Ready();
+    FeaturePacket_Zone_761* packets[] = { &data->jaf, &data->jargb1, &data->jargb2, &data->jargb3, &data->jrgb1, &data->jpipe1 };
+
+    if(setup_data)
+    {
+        setup_data[SETUP_ARRAY_SIZE - 1] = save ? 0x01 : 0x00;
+        if(save)
+        {
+            setup_dirty = true;
+        }
+    }
 
     SendConfiguration();
+
+    if(save && setup_data)
+    {
+        setup_data[SETUP_ARRAY_SIZE - 1] = 0x00;
+        std::this_thread::sleep_for(std::chrono::milliseconds(50));
+    }
+
+    if(just_initialized && direct_mode)
+    {
+        std::this_thread::sleep_for(std::chrono::milliseconds(20));
+    }
+
+    if(!direct_mode)
+    {
+        return flag;
+    }
 
     /*-----------------------------------------------------*\
     | Only send changed zones on boards with JPIPE1 so     |
@@ -462,6 +643,16 @@ bool MSIMotherboard761Controller::Update
     for(unsigned int i = 0; i < sizeof(packets) / sizeof(packets[0]); i++)
     {
         FeaturePacket_Zone_761* packet = packets[i];
+
+        if(!HasZone(packet->zone))
+        {
+            continue;
+        }
+
+        if(packet->packet.hdr2 == 0)
+        {
+            continue;
+        }
 
         if((packet->zone == MSI_ZONE_J_PIPE_1) && (numof_pipe1_leds == 0))
         {
@@ -497,6 +688,18 @@ void MSIMotherboard761Controller::SetZoneColor
     unsigned char   blu2
     )
 {
+    int idx = get_zone_setup_index(zone);
+    if(idx >= 0 && setup_data)
+    {
+        setup_data[ARRAY_ROW_RAW(idx, 2)] = red1;
+        setup_data[ARRAY_ROW_RAW(idx, 3)] = grn1;
+        setup_data[ARRAY_ROW_RAW(idx, 4)] = blu1;
+        setup_data[ARRAY_ROW_RAW(idx, 5)] = red2;
+        setup_data[ARRAY_ROW_RAW(idx, 6)] = grn2;
+        setup_data[ARRAY_ROW_RAW(idx, 7)] = blu2;
+        setup_dirty = true;
+    }
+
     for(std::size_t i = 0; i < zone_configs.size(); i++)
     {
         if(zone_configs[i].msi_zone == zone)
@@ -507,6 +710,44 @@ void MSIMotherboard761Controller::SetZoneColor
             zone_configs[i].zone_data->color2.R = red2;
             zone_configs[i].zone_data->color2.G = grn2;
             zone_configs[i].zone_data->color2.B = blu2;
+        }
+    }
+}
+
+void MSIMotherboard761Controller::SetZoneColors
+    (
+    MSI_ZONE                    zone,
+    const std::vector<Color>&   colors
+    )
+{
+    int idx = get_zone_setup_index(zone);
+    if(idx < 0 || !setup_data || colors.empty())
+    {
+        return;
+    }
+
+    std::size_t count = (colors.size() < 4) ? colors.size() : 4;
+
+    for(std::size_t c = 0; c < 4; c++)
+    {
+        const Color& col = (c < count) ? colors[c] : colors[count - 1];
+        setup_data[ARRAY_ROW_RAW(idx, 2 + c * 3 + 0)] = col.R;
+        setup_data[ARRAY_ROW_RAW(idx, 2 + c * 3 + 1)] = col.G;
+        setup_data[ARRAY_ROW_RAW(idx, 2 + c * 3 + 2)] = col.B;
+    }
+
+    setup_data[ARRAY_ROW_RAW(idx, 14)] = (unsigned char)((count - 1) & 0x03);
+    setup_dirty = true;
+
+    const Color& c1 = colors[0];
+    const Color& c2 = (count > 1) ? colors[1] : colors[0];
+
+    for(std::size_t i = 0; i < zone_configs.size(); i++)
+    {
+        if(zone_configs[i].msi_zone == zone)
+        {
+            zone_configs[i].zone_data->color  = c1;
+            zone_configs[i].zone_data->color2 = c2;
         }
     }
 }
@@ -546,6 +787,9 @@ void MSIMotherboard761Controller::SetLedColor
         break;
     case MSI_ZONE_J_PIPE_1:
         ptr = &data->jpipe1;
+        break;
+    case MSI_ZONE_J_RGB_1:
+        ptr = &data->jrgb1;
         break;
     default:
         break;
@@ -626,7 +870,7 @@ void MSIMotherboard761Controller::ReadName()
 
 MSI_MODE MSIMotherboard761Controller::GetMode()
 {
-    return MSI_MODE_DIRECT_DUMMY;
+    return direct_mode ? MSI_MODE_DIRECT_DUMMY : current_mode;
 }
 
 void MSIMotherboard761Controller::GetMode
@@ -690,6 +934,9 @@ void MSIMotherboard761Controller::SetZoneLEDCount
         case MSI_ZONE_JARGB_3:
             packet = &data->jargb3;
             break;
+        case MSI_ZONE_J_RGB_1:
+            packet = &data->jrgb1;
+            break;
         default:
             return;
     }
@@ -727,15 +974,43 @@ void MSIMotherboard761Controller::SendConfiguration()
 
 void MSIMotherboard761Controller::SetDirectMode
     (
-    bool /*mode*/
+    bool mode
     )
 {
+    bool was_direct = direct_mode;
+    direct_mode     = mode;
+
+    if(mode)
+    {
+        current_mode = MSI_MODE_DIRECT_DUMMY;
+    }
+
+    if(mode && !was_direct && setup_data && supported_zones)
+    {
+        EnsureGen1Ready();
+
+        for(std::size_t i = 0; i < supported_zones->size(); i++)
+        {
+            int idx = get_zone_setup_index((*supported_zones)[i]);
+            if(idx >= 0)
+            {
+                setup_data[ARRAY_ROW_RAW(idx, 1)]  = 0x09;
+                setup_data[ARRAY_ROW_RAW(idx, 14)] = 0x03;
+                setup_data[ARRAY_ROW_RAW(idx, 15)] = (idx <= 3) ? 0x15 : 0x95;
+            }
+        }
+        setup_data[SETUP_ARRAY_SIZE - 1] = 0x00;
+        setup_dirty = true;
+        SendConfiguration();
+        std::this_thread::sleep_for(std::chrono::milliseconds(20));
+    }
+
     SelectPerLedProtocol();
 }
 
 bool MSIMotherboard761Controller::IsDirectModeActive()
 {
-    return true;
+    return direct_mode;
 }
 
 size_t MSIMotherboard761Controller::GetMaxDirectLeds

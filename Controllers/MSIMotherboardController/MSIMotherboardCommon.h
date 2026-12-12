@@ -270,6 +270,7 @@ struct FeaturePacket_761
     FeaturePacket_Zone_761 jargb3;
     FeaturePacket_Zone_761 jaf;
     FeaturePacket_Zone_761 jpipe1;
+    FeaturePacket_Zone_761 jrgb1;
 };
 
 #define MSI_USB_PID_COMMON                          0x0076  // Common PID for a certain set of 185-byte boards

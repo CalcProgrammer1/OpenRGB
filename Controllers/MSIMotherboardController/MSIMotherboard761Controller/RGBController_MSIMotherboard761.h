@@ -40,9 +40,12 @@ private:
             );
     void        SetupMode
         (
-            const char      *name,
-            MSI_MODE        mode,
-            unsigned int    flags
+            const char                  *name,
+            MSI_MODE                    mode,
+            unsigned int                flags,
+            unsigned int                colors_min      = 0,
+            unsigned int                colors_max      = 0,
+            const std::vector<RGBColor>& default_colors = {}
             );
     int         GetDeviceMode();
     void        GetDeviceConfig();

@@ -27,6 +27,7 @@ const ZoneDescription led_zones[] =
     ZoneDescription{ "JARGB 1",     MSI_ZONE_JARGB_1 },
     ZoneDescription{ "JARGB 2",     MSI_ZONE_JARGB_2 },
     ZoneDescription{ "JARGB 3",     MSI_ZONE_JARGB_3 },
+    ZoneDescription{ "JRGB 1",      MSI_ZONE_J_RGB_1 },
     ZoneDescription{ "IO Shield",   MSI_ZONE_J_PIPE_1 },
 };
 
@@ -311,10 +312,37 @@ void RGBController_MSIMotherboard761::DeviceSaveMode()
 
 void RGBController_MSIMotherboard761::SetupModes()
 {
+    constexpr unsigned int PER_LED_ONLY = MODE_FLAG_HAS_BRIGHTNESS | MODE_FLAG_HAS_SPEED | MODE_FLAG_HAS_PER_LED_COLOR | MODE_FLAG_MANUAL_SAVE;
+    constexpr unsigned int MULTI_BASE   = MODE_FLAG_HAS_BRIGHTNESS | MODE_FLAG_HAS_SPEED | MODE_FLAG_HAS_MODE_SPECIFIC_COLOR | MODE_FLAG_MANUAL_SAVE;
+    constexpr unsigned int MULTI_DIR    = MULTI_BASE | MODE_FLAG_HAS_DIRECTION_LR | MODE_FLAG_HAS_RANDOM_COLOR;
+
+    const std::vector<RGBColor> flame_defaults =
+    {
+        ToRGBColor(255, 0,   0),
+        ToRGBColor(255, 100, 0)
+    };
+
+    const std::vector<RGBColor> wave_defaults =
+    {
+        ToRGBColor(255, 0,   0),
+        ToRGBColor(0,   255, 0),
+        ToRGBColor(0,   0,   255),
+        ToRGBColor(255, 255, 255)
+    };
+
     if(controller->GetSupportedDirectMode() != MSIMotherboard761Controller::DIRECT_MODE_DISABLED)
     {
-        SetupMode("Direct",                 MSI_MODE_DIRECT_DUMMY,                  MODE_FLAG_HAS_PER_LED_COLOR);
+        SetupMode("Direct",         MSI_MODE_DIRECT_DUMMY,  MODE_FLAG_HAS_PER_LED_COLOR);
     }
+
+    SetupMode("Static",             MSI_MODE_STATIC,        MODE_FLAG_HAS_BRIGHTNESS | MODE_FLAG_HAS_PER_LED_COLOR | MODE_FLAG_MANUAL_SAVE);
+    SetupMode("Off",                MSI_MODE_DISABLE,       MODE_FLAG_MANUAL_SAVE);
+    SetupMode("Breathing",          MSI_MODE_BREATHING,     PER_LED_ONLY);
+    SetupMode("Lightning",          MSI_MODE_LIGHTNING,     PER_LED_ONLY);
+    SetupMode("Fire",               MSI_MODE_FIRE,          MULTI_BASE, 2, 2, flame_defaults);
+    SetupMode("Color wave",         MSI_MODE_COLOR_WAVE,    MULTI_DIR,  1, 4, wave_defaults);
+    SetupMode("Color ring",         MSI_MODE_COLOR_RING,    MULTI_DIR,  1, 4, wave_defaults);
+    SetupMode("Meteor",             MSI_MODE_METEOR,        MULTI_DIR,  1, 4, wave_defaults);
 }
 
 void RGBController_MSIMotherboard761::UpdateLed
@@ -336,35 +364,84 @@ void RGBController_MSIMotherboard761::UpdateLed
         if(led == 0)
         {
             bool           random     = modes[active_mode].color_mode == MODE_COLORS_RANDOM;
+            bool           direction  = (modes[active_mode].flags & MODE_FLAG_HAS_DIRECTION_LR) && (modes[active_mode].direction == MODE_DIRECTION_RIGHT);
             MSI_MODE       mode       = (MSI_MODE)modes[active_mode].value;
             MSI_SPEED      speed      = (MSI_SPEED)modes[active_mode].speed;
             MSI_BRIGHTNESS brightness = (MSI_BRIGHTNESS)modes[active_mode].brightness;
+            MSI_ZONE       msi_zone   = (MSI_ZONE)zones[zone].leds[led].value;
 
-            controller->SetMode((MSI_ZONE)zones[zone].leds[led].value, mode, speed, brightness, random);
-            controller->SetZoneColor((MSI_ZONE)zones[zone].leds[led].value, red, grn, blu, red, grn, blu);
+            controller->SetMode(msi_zone, mode, speed, brightness, random, direction);
+
+            if(modes[active_mode].color_mode == MODE_COLORS_MODE_SPECIFIC && !modes[active_mode].colors.empty())
+            {
+                std::vector<Color> palette;
+                palette.reserve(modes[active_mode].colors.size());
+
+                for(RGBColor c : modes[active_mode].colors)
+                {
+                    Color mc;
+                    mc.R = RGBGetRValue(c);
+                    mc.G = RGBGetGValue(c);
+                    mc.B = RGBGetBValue(c);
+                    palette.push_back(mc);
+                }
+
+                controller->SetZoneColors(msi_zone, palette);
+            }
+            else
+            {
+                controller->SetZoneColor(msi_zone, red, grn, blu, red, grn, blu);
+            }
         }
     }
 }
 
 void RGBController_MSIMotherboard761::SetupMode
     (
-    const char      *name,
-    MSI_MODE        mod,
-    unsigned int    flags
+    const char                  *name,
+    MSI_MODE                    mod,
+    unsigned int                flags,
+    unsigned int                colors_min,
+    unsigned int                colors_max,
+    const std::vector<RGBColor>& default_colors
     )
 {
     mode Mode;
-    Mode.name   = name;
-    Mode.value  = mod;
-    Mode.flags  = flags;
+    Mode.name       = name;
+    Mode.value      = mod;
+    Mode.flags      = flags;
+    Mode.colors_min = colors_min;
+    Mode.colors_max = colors_max;
 
     if(flags & MODE_FLAG_HAS_PER_LED_COLOR)
     {
         Mode.color_mode = MODE_COLORS_PER_LED;
     }
-    else
+    else if(flags & MODE_FLAG_HAS_MODE_SPECIFIC_COLOR)
+    {
+        Mode.color_mode = MODE_COLORS_MODE_SPECIFIC;
+    }
+    else if(flags & MODE_FLAG_HAS_RANDOM_COLOR)
     {
         Mode.color_mode = MODE_COLORS_RANDOM;
+    }
+    else
+    {
+        Mode.color_mode = MODE_COLORS_NONE;
+    }
+
+    if(flags & MODE_FLAG_HAS_MODE_SPECIFIC_COLOR)
+    {
+        Mode.colors = default_colors;
+        if(Mode.colors.size() < colors_min)
+        {
+            Mode.colors.resize(colors_min);
+        }
+    }
+
+    if(flags & MODE_FLAG_HAS_DIRECTION_LR)
+    {
+        Mode.direction = MODE_DIRECTION_LEFT;
     }
 
     if(flags & MODE_FLAG_HAS_SPEED)

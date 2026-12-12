@@ -40,7 +40,8 @@ public:
                     MSI_MODE        mode,
                     MSI_SPEED       speed,
                     MSI_BRIGHTNESS  brightness,
-                    bool            rainbow_color
+                    bool            rainbow_color,
+                    bool            direction = false
                     );
 
     MSI_MODE    GetMode();
@@ -64,6 +65,12 @@ public:
                     unsigned char   red2,
                     unsigned char   grn2,
                     unsigned char   blu2
+                    );
+
+    void        SetZoneColors
+                    (
+                    MSI_ZONE                    zone,
+                    const std::vector<Color>&   colors
                     );
 
     void        SetLedColor
@@ -140,11 +147,18 @@ private:
     FeaturePacket_761* data;
     unsigned char*                                          setup_data;
     bool                                                    setup_dirty;
+    bool                                                    direct_mode;
+    bool                                                    gen1_initialized;
+    MSI_MODE                                                current_mode;
     int                                                     numof_pipe1_leds;
 
     bool            ReadSettings();
     bool            ReadFwVersion();
     void            ReadName();
+    void            EnsureGlobalSwitch();
+    void            DisableGen2OnPorts();
+    bool            EnsureGen1Ready();
+    bool            HasZone(MSI_ZONE zone);
 
     ZoneData* GetZoneData
             (
