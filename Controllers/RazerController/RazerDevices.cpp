@@ -9675,6 +9675,42 @@ static const razer_device o11_dynamic_device =
 };
 
 /*-------------------------------------------------------------*\
+|  Razer Raptor 27 (165 Hz)                                     |
+|                                                               |
+|  Zone "Underglow"                                             |
+|       Linear                                                  |
+|       12 LEDs                                                 |
+\*-------------------------------------------------------------*/
+static const razer_zone raptor_27_165hz_zone =
+{
+    "Underglow",
+    ZONE_TYPE_LINEAR,
+    1,
+    12
+};
+
+static const razer_device raptor_27_165hz_device =
+{
+    "Razer Raptor 27 (165 Hz)",
+    RAZER_RAPTOR_27_165HZ_PID,
+    DEVICE_TYPE_MONITOR,
+    RAZER_MATRIX_TYPE_EXTENDED,
+    0x1F,
+    RAZER_LED_ID_ZERO,
+    1,
+    12,
+    {
+        &raptor_27_165hz_zone,
+        NULL,
+        NULL,
+        NULL,
+        NULL,
+        NULL
+    },
+    NULL
+};
+
+/*-------------------------------------------------------------*\
 |  Razer Seiren Emote 1532:0F1B                                 |
 |                                                               |
 |  Zone "8-Bit LED Matrix"                                      |
@@ -10082,6 +10118,7 @@ const razer_device* razer_device_list[] =
     &nommo_chroma_device,
     &nommo_pro_device,
     &o11_dynamic_device,
+    &raptor_27_165hz_device,
     &seiren_emote_device,
     &thunderbolt_4_dock_chroma_device,
     &thunderbolt_5_dock_chroma_device,

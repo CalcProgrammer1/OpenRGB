@@ -585,6 +585,7 @@ bool RazerController::SupportsWave()
         case RAZER_NOMMO_CHROMA_PID:
         case RAZER_NOMMO_PRO_PID:
         case RAZER_O11_DYNAMIC_PID:
+        case RAZER_RAPTOR_27_165HZ_PID:
         case RAZER_STRIDER_CHROMA_PID:
         case RAZER_THUNDERBOLT_4_DOCK_CHROMA_PID:
         case RAZER_THUNDERBOLT_5_DOCK_CHROMA_PID:

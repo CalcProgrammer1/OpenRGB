@@ -15,7 +15,7 @@
 
 /**------------------------------------------------------------------*\
     @name Razer
-    @category Keyboard,Microphone,Mouse,Mousemat,HeadsetStand,Case,GPU,Accessory
+    @category Keyboard,Microphone,Mouse,Mousemat,HeadsetStand,Case,GPU,Accessory,Monitor
     @type USB
     @save :robot:
     @direct :white_check_mark:
