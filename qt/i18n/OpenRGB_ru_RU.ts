@@ -1909,6 +1909,16 @@
         <translation>Показывать LED View при запуске</translation>
     </message>
     <message>
+        <location filename="../OpenRGBDialog/OpenRGBDialog.cpp" line="246"/>
+        <source>Hide Empty Zones</source>
+        <translation>Скрывать пустые зоны</translation>
+    </message>
+    <message>
+        <location filename="../OpenRGBDialog/OpenRGBDialog.cpp" line="248"/>
+        <source>Hides empty zones from the device view</source>
+        <translation>Скрывает пустые зоны на превью устройства</translation>
+    </message>
+    <message>
         <location filename="../OpenRGBDialog/OpenRGBDialog.cpp" line="168"/>
         <source>Start Minimized</source>
         <translation>Запускать в свёрнутом виде</translation>

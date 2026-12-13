@@ -2157,6 +2157,16 @@
         <translation>Afficher les LEDs par défaut</translation>
     </message>
     <message>
+        <location filename="../OpenRGBDialog/OpenRGBDialog.cpp" line="246"/>
+        <source>Hide Empty Zones</source>
+        <translation>Masquer les zones vides</translation>
+    </message>
+    <message>
+        <location filename="../OpenRGBDialog/OpenRGBDialog.cpp" line="248"/>
+        <source>Hides empty zones from the device view</source>
+        <translation>Masque les zones vides dans l&apos;aperçu du périphérique</translation>
+    </message>
+    <message>
         <location filename="../OpenRGBDialog/OpenRGBDialog.cpp" line="288"/>
         <source>Drivers</source>
         <translation>Pilotes</translation>

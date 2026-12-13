@@ -2157,6 +2157,16 @@
         <translation>Pokaż widok LED domyślnie</translation>
     </message>
     <message>
+        <location filename="../OpenRGBDialog/OpenRGBDialog.cpp" line="246"/>
+        <source>Hide Empty Zones</source>
+        <translation>Ukryj puste strefy</translation>
+    </message>
+    <message>
+        <location filename="../OpenRGBDialog/OpenRGBDialog.cpp" line="248"/>
+        <source>Hides empty zones from the device view</source>
+        <translation>Ukrywa puste strefy w podglądzie urządzenia</translation>
+    </message>
+    <message>
         <location filename="../OpenRGBDialog/OpenRGBDialog.cpp" line="288"/>
         <source>Drivers</source>
         <translation>Kierowcy</translation>
