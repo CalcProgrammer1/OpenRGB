@@ -57,6 +57,7 @@
 #define ROCCAT_KONE_XP_PID              0x2C8B
 #define ROCCAT_KONE_XTD_PID             0x2E22
 #define ROCCAT_KOVA_PID                 0x2CEE
+#define ROCCAT_KOVA_WHITE_PID           0x2CEF
 
 /*-----------------------------------------------------------------*\
 | MOUSEMATS                                                         |
@@ -443,6 +444,7 @@ REGISTER_HID_DETECTOR_IPU("Roccat Kone XP",                 DetectRoccatKoneXPCo
 REGISTER_HID_DETECTOR_IPU("Roccat Kone XTD",                DetectRoccatKoneXTDControllers,             ROCCAT_VID, ROCCAT_KONE_XTD_PID,           0, 0x0B,    0 );
 
 REGISTER_HID_DETECTOR_IPU("Roccat Kova",                    DetectRoccatKovaControllers,                ROCCAT_VID, ROCCAT_KOVA_PID,               0, 0x0B,    0 );
+REGISTER_HID_DETECTOR_IPU("Roccat Kova White",              DetectRoccatKovaControllers,                ROCCAT_VID, ROCCAT_KOVA_WHITE_PID,         0, 0x0B,    0 );
 
 /*-----------------------------------------------------------------*\
 | MOUSEMATS                                                         |
