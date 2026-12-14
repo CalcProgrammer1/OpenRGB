@@ -116,15 +116,21 @@ bool CreativeSoundBlasterAE5Controller_Windows::FindDevice()
 
             LOG_INFO("[%s] Found matching device: %s", name.c_str(), hardware_id);
 
-            TCHAR location_info[256];
-            if(SetupDiGetDeviceRegistryProperty(device_info_set, &device_info_data, SPDRP_LOCATION_INFORMATION,
-                                                 NULL, (PBYTE)location_info, sizeof(location_info), NULL))
+            location = "PCI: " + hw_id_str;
+            wchar_t location_info[256];
+            if(SetupDiGetDeviceRegistryPropertyW(device_info_set, &device_info_data, SPDRP_LOCATION_INFORMATION,
+                                                  NULL, (PBYTE)location_info, sizeof(location_info), NULL))
             {
-                location = "PCI: " + std::string(location_info);
-            }
-            else
-            {
-                location = "PCI: " + hw_id_str;
+                int utf8_size = WideCharToMultiByte(CP_UTF8, WC_ERR_INVALID_CHARS, location_info, -1, nullptr, 0, nullptr, nullptr);
+                if(utf8_size > 1)
+                {
+                    std::string utf8_location(utf8_size, '\0');
+                    if(WideCharToMultiByte(CP_UTF8, WC_ERR_INVALID_CHARS, location_info, -1, &utf8_location[0], utf8_size, nullptr, nullptr) == utf8_size)
+                    {
+                        utf8_location.pop_back();
+                        location = "PCI: " + utf8_location;
+                    }
+                }
             }
 
             device_found = true;
