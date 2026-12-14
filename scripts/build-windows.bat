@@ -20,6 +20,10 @@
 @SET MSVC_VER=%2
 @SET BITS=%3
 
+:: Optional 4th argument "symbols" adds debugging symbols (PDB) to the release build
+@SET QMAKE_EXTRA=
+@if "%4"=="symbols" SET QMAKE_EXTRA=CONFIG+=force_debug_info
+
 ::---------------------------------------------------------::
 :: Set variables based on bits value                       ::
 ::---------------------------------------------------------::
@@ -37,6 +41,8 @@ goto bits_done
 goto bits_done
 
 :bits_done
+
+setlocal
 
 ::---------------------------------------------------------::
 :: Add desired Qt version to PATH                          ::
@@ -56,7 +62,7 @@ goto bits_done
 ::---------------------------------------------------------::
 :: Run qmake to configure the build                        ::
 ::---------------------------------------------------------::
-qmake OpenRGB.pro CONFIG-=debug_and_release CONFIG+=release
+qmake OpenRGB.pro CONFIG-=debug_and_release CONFIG+=release %QMAKE_EXTRA%
 
 IF %ERRORLEVEL% NEQ 0 (
     EXIT /B %ERRORLEVEL%
