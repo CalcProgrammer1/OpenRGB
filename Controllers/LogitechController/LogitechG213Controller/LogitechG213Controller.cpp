@@ -1,7 +1,7 @@
 /*---------------------------------------------------------*\
-| LogitechG203LController.cpp                               |
+| LogitechG213Controller.cpp                                |
 |                                                           |
-|   Driver for Logitech G203L                               |
+|   Driver for Logitech G213                                |
 |                                                           |
 |   Eric Samuelson (edbgon)                     06 Oct 2020 |
 |                                                           |

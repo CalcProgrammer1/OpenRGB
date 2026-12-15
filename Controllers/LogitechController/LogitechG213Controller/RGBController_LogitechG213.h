@@ -1,7 +1,7 @@
 /*---------------------------------------------------------*\
 | RGBController_LogitechG213.h                              |
 |                                                           |
-|   RGBController for Logitech G203L                        |
+|   RGBController for Logitech G213                         |
 |                                                           |
 |   Eric Samuelson (edbgon)                     06 Oct 2020 |
 |                                                           |

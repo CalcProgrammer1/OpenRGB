@@ -1,7 +1,7 @@
 /*---------------------------------------------------------*\
 | RGBController_LogitechG213.cpp                            |
 |                                                           |
-|   RGBController for Logitech G203L                        |
+|   RGBController for Logitech G213                         |
 |                                                           |
 |   Eric Samuelson (edbgon)                     06 Oct 2020 |
 |                                                           |
@@ -137,6 +137,15 @@ void RGBController_LogitechG213::SetupZones()
 
 void RGBController_LogitechG213::DeviceUpdateLEDs()
 {
+    /*---------------------------------------------------------*\
+    | Direct packets override hardware effects, so only send    |
+    | them while a per-LED mode (Direct) is active              |
+    \*---------------------------------------------------------*/
+    if(modes[active_mode].color_mode != MODE_COLORS_PER_LED)
+    {
+        return;
+    }
+
     for(std::size_t led_idx = 0; led_idx < leds.size(); led_idx++)
     {
         controller->SetDirect((unsigned char)leds[led_idx].value, RGBGetRValue(colors[led_idx]), RGBGetGValue(colors[led_idx]), RGBGetBValue(colors[led_idx]));
@@ -145,11 +154,37 @@ void RGBController_LogitechG213::DeviceUpdateLEDs()
 
 void RGBController_LogitechG213::DeviceUpdateZoneLEDs(int zone)
 {
-    controller->SetDirect((unsigned char) zone, RGBGetRValue(zones[zone].colors[0]), RGBGetGValue(zones[zone].colors[0]), RGBGetBValue(zones[zone].colors[0]));
+    /*---------------------------------------------------------*\
+    | Direct packets override hardware effects, so only send    |
+    | them while a per-LED mode (Direct) is active              |
+    \*---------------------------------------------------------*/
+    if(modes[active_mode].color_mode != MODE_COLORS_PER_LED)
+    {
+        return;
+    }
+
+    /*---------------------------------------------------------*\
+    | The single OpenRGB zone holds the five hardware regions.  |
+    | Hardware region 0 is the whole keyboard, so send each LED |
+    | to its own region instead of using the zone index.        |
+    \*---------------------------------------------------------*/
+    for(unsigned int led_idx = zones[zone].start_idx; led_idx < zones[zone].start_idx + zones[zone].leds_count; led_idx++)
+    {
+        controller->SetDirect((unsigned char)leds[led_idx].value, RGBGetRValue(colors[led_idx]), RGBGetGValue(colors[led_idx]), RGBGetBValue(colors[led_idx]));
+    }
 }
 
 void RGBController_LogitechG213::DeviceUpdateSingleLED(int led)
 {
+    /*---------------------------------------------------------*\
+    | Direct packets override hardware effects, so only send    |
+    | them while a per-LED mode (Direct) is active              |
+    \*---------------------------------------------------------*/
+    if(modes[active_mode].color_mode != MODE_COLORS_PER_LED)
+    {
+        return;
+    }
+
     controller->SetDirect(leds[led].value, RGBGetRValue(colors[led]), RGBGetGValue(colors[led]), RGBGetBValue(colors[led]));
 }
 
@@ -159,7 +194,7 @@ void RGBController_LogitechG213::DeviceUpdateMode()
     | Direct mode does not send a mode packet                   |
     | Call UpdateLEDs to send direct packet                     |
     \*---------------------------------------------------------*/
-    if(active_mode == 0xFFFF)
+    if(modes[active_mode].value == 0xFFFF)
     {
         UpdateLEDsInternal();
         return;
