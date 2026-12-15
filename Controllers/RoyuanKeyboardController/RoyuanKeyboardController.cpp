@@ -36,6 +36,9 @@ RoyuanKeyboardProfile RoyuanKeyboardProfile::EpomakerLegacy()
     profile.option_default                     = 0x00;
     profile.dazzle_default                     = 0x07;
     profile.direct_mode_id                     = 0x00;
+    profile.single_color_option                = ROYUAN_AKKO_COLOR_SINGLE;
+    profile.random_color_option                = ROYUAN_AKKO_COLOR_RANDOM;
+    profile.off_by_brightness                  = false;
     profile.reverse_speed                      = false;
     profile.supports_readback                  = false;
     profile.supports_direct_mode               = false;
@@ -60,6 +63,9 @@ RoyuanKeyboardProfile RoyuanKeyboardProfile::AkkoBSeries()
     profile.option_default                     = ROYUAN_AKKO_COLOR_SINGLE;
     profile.dazzle_default                     = 0x00;
     profile.direct_mode_id                     = 0x00;
+    profile.single_color_option                = ROYUAN_AKKO_COLOR_SINGLE;
+    profile.random_color_option                = ROYUAN_AKKO_COLOR_RANDOM;
+    profile.off_by_brightness                  = false;
     profile.reverse_speed                      = true;
     profile.supports_readback                  = true;
     profile.supports_direct_mode               = false;
@@ -84,6 +90,9 @@ RoyuanKeyboardProfile RoyuanKeyboardProfile::GK68HEPro()
     profile.option_default                     = 0x08;
     profile.dazzle_default                     = 0x00;
     profile.direct_mode_id                     = ROYUAN_SKYLOONG_GK68HE_PRO_EFFECT_DIRECT;
+    profile.single_color_option                = ROYUAN_AKKO_COLOR_SINGLE;
+    profile.random_color_option                = ROYUAN_AKKO_COLOR_RANDOM;
+    profile.off_by_brightness                  = false;
     profile.reverse_speed                      = true;
     profile.supports_readback                  = true;
     profile.supports_direct_mode               = true;
@@ -100,6 +109,28 @@ RoyuanKeyboardProfile RoyuanKeyboardProfile::DukharoVN66()
     RoyuanKeyboardProfile profile              = RoyuanKeyboardProfile::AkkoBSeries();
 
     profile.fallback_name                      = "ROYUAN Dukharo VN66 Wired";
+
+    return(profile);
+}
+
+/*---------------------------------------------------------*\
+| Akko 5075B Plus (3151:4015, interface 2) uses the Akko B  |
+| series protocol but swaps the colour options and ignores  |
+| mode 0x00, so Off is sent as Static with brightness 0.    |
+| Static supports Dazzle (rainbow), so the static option    |
+| override is disabled                                      |
+\*---------------------------------------------------------*/
+RoyuanKeyboardProfile RoyuanKeyboardProfile::Akko5075BPlus()
+{
+    RoyuanKeyboardProfile profile              = RoyuanKeyboardProfile::AkkoBSeries();
+
+    profile.option_default                     = ROYUAN_AKKO_5075B_PLUS_COLOR_SINGLE;
+    profile.solid_option_default               = ROYUAN_AKKO_5075B_PLUS_COLOR_SINGLE;
+    profile.solid_option_overrides_static      = false;
+    profile.single_color_option                = ROYUAN_AKKO_5075B_PLUS_COLOR_SINGLE;
+    profile.random_color_option                = ROYUAN_AKKO_5075B_PLUS_COLOR_RANDOM;
+    profile.off_by_brightness                  = true;
+    profile.fallback_name                      = "Akko 5075B Plus";
 
     return(profile);
 }
@@ -210,6 +241,11 @@ std::string RoyuanKeyboardController::GetLocation()
     return("HID: " + location);
 }
 
+std::string RoyuanKeyboardController::GetModelName() const
+{
+    return(profile.fallback_name);
+}
+
 RoyuanKeyboardProtocol RoyuanKeyboardController::GetProtocol() const
 {
     return(profile.protocol);
@@ -238,6 +274,16 @@ unsigned char RoyuanKeyboardController::GetOption() const
 unsigned char RoyuanKeyboardController::GetDirectModeID() const
 {
     return(profile.direct_mode_id);
+}
+
+unsigned char RoyuanKeyboardController::GetSingleColorOption() const
+{
+    return(profile.single_color_option);
+}
+
+unsigned char RoyuanKeyboardController::GetRandomColorOption() const
+{
+    return(profile.random_color_option);
 }
 
 unsigned char RoyuanKeyboardController::GetRed() const
@@ -317,6 +363,12 @@ bool RoyuanKeyboardController::ReadState()
             current_red         = response[6];
             current_green       = response[7];
             current_blue        = response[8];
+
+            if(profile.off_by_brightness && current_brightness == 0x00)
+            {
+                current_mode    = ROYUAN_AKKO_EFFECT_OFF;
+            }
+
             return(true);
         }
     }
@@ -355,6 +407,17 @@ bool RoyuanKeyboardController::SendUpdate()
     buffer[6] = current_red;
     buffer[7] = current_green;
     buffer[8] = current_blue;
+
+    /*-----------------------------------------------------*\
+    | Boards that ignore mode 0x00 are turned off with      |
+    | brightness 0                                          |
+    \*-----------------------------------------------------*/
+    if(profile.off_by_brightness && current_mode == ROYUAN_AKKO_EFFECT_OFF)
+    {
+        buffer[2] = ROYUAN_AKKO_EFFECT_STATIC;
+        buffer[4] = 0x00;
+    }
+
     buffer[9] = CalculateChecksum(&buffer[1], 8);
 
     if(profile.paced_writes)

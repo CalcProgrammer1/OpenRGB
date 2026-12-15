@@ -10,18 +10,20 @@
 #include "RGBController_AkkoKeyboard.h"
 
 /**------------------------------------------------------------------*\
-    @name Akko 3068B Plus / PC75B Plus / Dukharo VN66
+    @name Akko 3068B Plus / PC75B Plus / 5075B Plus / Dukharo VN66
     @category Keyboard
     @type USB
     @save :white_check_mark:
     @direct :x:
     @effects :white_check_mark:
-    @detectors DetectRoyuanAkkoKeyboardControllers
+    @detectors DetectRoyuanAkkoKeyboardControllers, DetectRoyuan5075BPlusKeyboardControllers
     @comment
         Global-color hardware lighting support for Akko/RongYuan keyboards
         using USB ID 3151:4003 in wired mode, including the Akko PC75B
         Plus and ROYUAN Dukharo VN66. The microcontroller can lock up when
         written to too quickly, so writes for this ID are rate limited.
+        The Akko 5075B Plus (3151:4015) shares its USB ID with the
+        Attack Shark K86 and is told apart by its product string.
 \*-------------------------------------------------------------------*/
 
 RGBController_AkkoKeyboard::RGBController_AkkoKeyboard(RoyuanKeyboardController* controller_ptr)
@@ -36,9 +38,9 @@ RGBController_AkkoKeyboard::RGBController_AkkoKeyboard(RoyuanKeyboardController*
     }
     else
     {
-        name        = "Akko 3068B Plus / PC75B Plus";
+        name        = controller->GetModelName();
         vendor      = "Akko";
-        description = "Akko 3068B Plus / PC75B Plus lighting controller";
+        description = name + " lighting controller";
     }
     type        = DEVICE_TYPE_KEYBOARD;
     serial      = controller->GetSerial();
@@ -330,7 +332,7 @@ RGBController_AkkoKeyboard::RGBController_AkkoKeyboard(RoyuanKeyboardController*
         modes[active_mode].speed = controller->GetSpeed();
     }
 
-    if((modes[active_mode].flags & MODE_FLAG_HAS_RANDOM_COLOR) && ((controller->GetOption() & 0x0F) == ROYUAN_AKKO_COLOR_RANDOM))
+    if((modes[active_mode].flags & MODE_FLAG_HAS_RANDOM_COLOR) && ((controller->GetOption() & 0x0F) == controller->GetRandomColorOption()))
     {
         modes[active_mode].color_mode = MODE_COLORS_RANDOM;
     }
@@ -392,7 +394,7 @@ void RGBController_AkkoKeyboard::DeviceUpdateLEDs()
     unsigned char red = RGBGetRValue(colors[0]);
     unsigned char grn = RGBGetGValue(colors[0]);
     unsigned char blu = RGBGetBValue(colors[0]);
-    unsigned char opt = ROYUAN_AKKO_COLOR_RANDOM;
+    unsigned char opt = controller->GetRandomColorOption();
 
     /*-----------------------------------------------------*\
     | Off and Neon have no colour, the vendor software      |
@@ -406,7 +408,7 @@ void RGBController_AkkoKeyboard::DeviceUpdateLEDs()
     }
     else if(modes[active_mode].color_mode == MODE_COLORS_PER_LED)
     {
-        opt = ROYUAN_AKKO_COLOR_SINGLE;
+        opt = controller->GetSingleColorOption();
     }
 
     if(modes[active_mode].flags & MODE_FLAG_HAS_DIRECTION_LR)

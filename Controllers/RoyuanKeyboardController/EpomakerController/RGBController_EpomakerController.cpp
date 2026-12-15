@@ -19,8 +19,10 @@
     @save :robot:
     @direct :x:
     @effects :white_check_mark:
-    @detectors DetectRoyuanLegacyKeyboardControllers
+    @detectors DetectRoyuanLegacyKeyboardControllers, DetectRoyuanK86KeyboardControllers
     @comment
+        USB ID 3151:4015 is shared with the Akko 5075B Plus, which is
+        detected by its product string and uses the Akko controller.
 \*-------------------------------------------------------------------*/
 
 RGBController_EpomakerController::RGBController_EpomakerController(EpomakerController* controller_ptr)

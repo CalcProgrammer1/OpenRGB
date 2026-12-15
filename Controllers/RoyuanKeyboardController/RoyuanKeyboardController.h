@@ -54,6 +54,13 @@
 #define ROYUAN_AKKO_COLOR_RANDOM                                  0x08
 #define ROYUAN_AKKO_COLOR_SINGLE                                  0x07
 
+/*---------------------------------------------------------*\
+| The Akko 5075B Plus swaps the colour options: 0x08 uses   |
+| the given colour and 0x07 is "Dazzle" (rainbow/random)    |
+\*---------------------------------------------------------*/
+#define ROYUAN_AKKO_5075B_PLUS_COLOR_SINGLE                       0x08
+#define ROYUAN_AKKO_5075B_PLUS_COLOR_RANDOM                       0x07
+
 #define ROYUAN_AKKO_DIRECTION_LEFT                                0x01
 #define ROYUAN_AKKO_DIRECTION_DOWN                                0x02
 #define ROYUAN_AKKO_DIRECTION_UP                                  0x03
@@ -127,6 +134,9 @@ struct RoyuanKeyboardProfile
     unsigned char          solid_option_default;
     unsigned char          dazzle_default;
     unsigned char          direct_mode_id;
+    unsigned char          single_color_option;
+    unsigned char          random_color_option;
+    bool                   off_by_brightness;
     bool                   reverse_speed;
     bool                   supports_readback;
     bool                   supports_direct_mode;
@@ -138,6 +148,7 @@ struct RoyuanKeyboardProfile
     static RoyuanKeyboardProfile AkkoBSeries();
     static RoyuanKeyboardProfile GK68HEPro();
     static RoyuanKeyboardProfile DukharoVN66();
+    static RoyuanKeyboardProfile Akko5075BPlus();
 };
 
 class RoyuanKeyboardController
@@ -151,6 +162,7 @@ public:
     std::string             GetDeviceName();
     std::string             GetSerial();
     std::string             GetLocation();
+    std::string             GetModelName() const;
 
     RoyuanKeyboardProtocol  GetProtocol() const;
     unsigned char           GetMode() const;
@@ -158,6 +170,8 @@ public:
     unsigned char           GetBrightness() const;
     unsigned char           GetOption() const;
     unsigned char           GetDirectModeID() const;
+    unsigned char           GetSingleColorOption() const;
+    unsigned char           GetRandomColorOption() const;
     unsigned char           GetRed() const;
     unsigned char           GetGreen() const;
     unsigned char           GetBlue() const;
