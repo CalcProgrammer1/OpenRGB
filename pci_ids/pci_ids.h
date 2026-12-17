@@ -209,6 +209,7 @@
 #define ASUS_ROG_STRIX_GTX1660S_6G_GAMING                       0x8754
 #define ASUS_ROG_GTX1660TI_OC                                   0x86A5
 #define ASUS_ROG_STRIX_RTX2060_6G_GAMING                        0x8690
+#define ASUS_ROG_STRIX_RTX2060_A6G_GAMING                       0x868F
 #define ASUS_ROG_STRIX_RTX2060_O6G_GAMING                       0x868E
 #define ASUS_ROG_STRIX_RTX2060_O6G_GAMING_86D2                  0x86D2
 #define ASUS_ROG_STRIX_RTX2060_EVO_GAMING                       0x86D3
