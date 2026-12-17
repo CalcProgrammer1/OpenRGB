@@ -150,6 +150,7 @@ REGISTER_I2C_PCI_DETECTOR("Gainward GeForce RTX 4090 Phantom",          DetectPa
 REGISTER_I2C_PCI_DETECTOR("Gainward GeForce RTX 5070 Ti Phoenix",       DetectPalitGPUv2Controllers,    NVIDIA_VEN, NVIDIA_RTX5070TI_DEV,       GAINWARD_SUB_VEN,   GAINWARD_RTX_5070TI_PHOENIX,                0x49);
 REGISTER_I2C_PCI_DETECTOR("Gainward GeForce RTX 5070 Ti Phoenix-S",     DetectPalitGPUv2Controllers,    NVIDIA_VEN, NVIDIA_RTX5070TI_DEV,       GAINWARD_SUB_VEN,   GAINWARD_RTX_5070TI_PHOENIX_S,              0x49);
 REGISTER_I2C_PCI_DETECTOR("Gainward GeForce RTX 5080 Phoenix",          DetectPalitGPUv2Controllers,    NVIDIA_VEN, NVIDIA_RTX5080_DEV,         GAINWARD_SUB_VEN,   GAINWARD_RTX_5080_PHOENIX_SUB_DEV,          0x49);
+REGISTER_I2C_PCI_DETECTOR("Gainward GeForce RTX 5090 Phantom GS",       DetectPalitGPUv2Controllers,    NVIDIA_VEN, NVIDIA_RTX5090_DEV,         GAINWARD_SUB_VEN,   GAINWARD_RTX_5090_PHANTOM_GS_SUB_DEV,       0x49);
 
 /*---------------------------------------------------------*\
 | PNY GPU controllers (also Palit-manufactured)             |

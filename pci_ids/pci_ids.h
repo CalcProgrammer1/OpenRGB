@@ -596,6 +596,7 @@
 #define GAINWARD_RTX_5070TI_PHOENIX                             0xF323
 #define GAINWARD_RTX_5070TI_PHOENIX_S                           0xF333
 #define GAINWARD_RTX_5080_PHOENIX_SUB_DEV                       0xF323
+#define GAINWARD_RTX_5090_PHANTOM_GS_SUB_DEV                    0xF319
 
 /*-----------------------------------------------------*\
 | GALAX / KFA2 Sub-Device IDs                           |
