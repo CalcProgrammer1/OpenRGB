@@ -294,9 +294,11 @@ MSIMotherboard761Controller::MSIMotherboard761Controller(hid_device* handle, con
     if(board_config != nullptr)
     {
         supported_zones     = (std::vector<MSI_ZONE>*) board_config->supported_zones;
-        direct_mode         = true;
-        gen1_initialized    = false;
-        current_mode        = MSI_MODE_DIRECT_DUMMY;
+        direct_mode             = true;
+        global_switch_checked   = false;
+        memset(gen1_initialized, 0, sizeof(gen1_initialized));
+        memset(gen1_pending, 0, sizeof(gen1_pending));
+        current_mode            = MSI_MODE_DIRECT_DUMMY;
         numof_pipe1_leds    = board_config->numof_pipe1_leds;
         unsigned int max    = 0;
 
@@ -460,11 +462,11 @@ bool MSIMotherboard761Controller::HasZone(MSI_ZONE zone)
     return false;
 }
 
-void MSIMotherboard761Controller::EnsureGlobalSwitch()
+bool MSIMotherboard761Controller::EnsureGlobalSwitch()
 {
     if(!dev)
     {
-        return;
+        return false;
     }
 
     unsigned char buf[64];
@@ -472,59 +474,95 @@ void MSIMotherboard761Controller::EnsureGlobalSwitch()
     buf[0] = 0x01;
     buf[1] = 0xBA;
 
-    if(hid_write(dev, buf, sizeof(buf)) > 0)
+    if(hid_write(dev, buf, sizeof(buf)) < 0)
     {
-        memset(buf, 0, sizeof(buf));
-        if(hid_read_timeout(dev, buf, sizeof(buf), 50) > 0 && buf[1] == 0x5A && buf[6] == 0)
-        {
-            memset(buf, 0, sizeof(buf));
-            buf[0] = 0x01;
-            buf[1] = 0xBB;
-            buf[6] = 0x01;
-
-            if(hid_write(dev, buf, sizeof(buf)) > 0)
-            {
-                hid_read_timeout(dev, buf, sizeof(buf), 50);
-            }
-        }
-    }
-}
-
-void MSIMotherboard761Controller::DisableGen2OnPorts()
-{
-    if(!dev)
-    {
-        return;
+        LOG_WARNING("[%s]: failed to query global RGB switch", name.c_str());
+        return false;
     }
 
-    for(unsigned char port = 0; port < 4; port++)
+    memset(buf, 0, sizeof(buf));
+    if(hid_read_timeout(dev, buf, sizeof(buf), 50) > 0 && buf[1] == 0x5A && buf[6] == 0)
     {
-        unsigned char buf[64];
         memset(buf, 0, sizeof(buf));
         buf[0] = 0x01;
-        buf[1] = 0x84;
-        buf[6] = port;
-        buf[7] = 0x00;
+        buf[1] = 0xBB;
+        buf[6] = 0x01;
 
-        if(hid_write(dev, buf, sizeof(buf)) > 0)
+        if(hid_write(dev, buf, sizeof(buf)) < 0)
         {
-            hid_read_timeout(dev, buf, sizeof(buf), 50);
+            LOG_WARNING("[%s]: failed to enable global RGB switch", name.c_str());
+            return false;
         }
+
+        hid_read_timeout(dev, buf, sizeof(buf), 50);
     }
+
+    return true;
 }
 
-bool MSIMotherboard761Controller::EnsureGen1Ready()
+bool MSIMotherboard761Controller::DisableGen2OnPort(unsigned char port)
 {
-    if(gen1_initialized || !dev)
+    if(!dev || port >= 4)
     {
         return false;
     }
 
-    EnsureGlobalSwitch();
-    DisableGen2OnPorts();
-    gen1_initialized = true;
-    setup_dirty      = true;
+    unsigned char buf[64];
+    memset(buf, 0, sizeof(buf));
+    buf[0] = 0x01;
+    buf[1] = 0x84;
+    buf[6] = port;
+    buf[7] = 0x00;
+
+    if(hid_write(dev, buf, sizeof(buf)) < 0)
+    {
+        LOG_WARNING("[%s]: failed to switch port %u to Gen1 mode", name.c_str(), port);
+        return false;
+    }
+
+    hid_read_timeout(dev, buf, sizeof(buf), 50);
+    LOG_DEBUG("[%s]: switched port %u to Gen1 mode", name.c_str(), port);
     return true;
+}
+
+void MSIMotherboard761Controller::MarkPortPending(MSI_ZONE zone)
+{
+    int idx = get_zone_setup_index(zone);
+    if(idx >= 0 && idx < 4 && !gen1_initialized[idx])
+    {
+        gen1_pending[idx] = true;
+    }
+}
+
+bool MSIMotherboard761Controller::EnsureGen1PortsReady()
+{
+    if(!dev)
+    {
+        return false;
+    }
+
+    if(!global_switch_checked)
+    {
+        global_switch_checked = EnsureGlobalSwitch();
+    }
+
+    bool switched = false;
+
+    for(unsigned char port = 0; port < 4; port++)
+    {
+        if(gen1_pending[port] && !gen1_initialized[port])
+        {
+            if(DisableGen2OnPort(port))
+            {
+                gen1_initialized[port] = true;
+                gen1_pending[port]     = false;
+                setup_dirty            = true;
+                switched               = true;
+            }
+        }
+    }
+
+    return switched;
 }
 
 void MSIMotherboard761Controller::SetMode
@@ -560,6 +598,7 @@ void MSIMotherboard761Controller::SetMode
     setup_data[ARRAY_ROW_RAW(idx, 14)] = 0x00; /* Option1: ColorCount = 1 */
     setup_data[ARRAY_ROW_RAW(idx, 15)] = opt2;
     setup_dirty = true;
+    MarkPortPending(zone);
 }
 
 std::string MSIMotherboard761Controller::GetDeviceName()
@@ -606,7 +645,7 @@ bool MSIMotherboard761Controller::Update
     )
 {
     bool flag             = true;
-    bool just_initialized = EnsureGen1Ready();
+    bool just_initialized = EnsureGen1PortsReady();
     FeaturePacket_Zone_761* packets[] = { &data->jaf, &data->jargb1, &data->jargb2, &data->jargb3, &data->jrgb1, &data->jpipe1 };
 
     if(setup_data)
@@ -698,6 +737,7 @@ void MSIMotherboard761Controller::SetZoneColor
         setup_data[ARRAY_ROW_RAW(idx, 6)] = grn2;
         setup_data[ARRAY_ROW_RAW(idx, 7)] = blu2;
         setup_dirty = true;
+        MarkPortPending(zone);
     }
 
     for(std::size_t i = 0; i < zone_configs.size(); i++)
@@ -738,6 +778,7 @@ void MSIMotherboard761Controller::SetZoneColors
 
     setup_data[ARRAY_ROW_RAW(idx, 14)] = (unsigned char)((count - 1) & 0x03);
     setup_dirty = true;
+    MarkPortPending(zone);
 
     const Color& c1 = colors[0];
     const Color& c2 = (count > 1) ? colors[1] : colors[0];
@@ -803,6 +844,7 @@ void MSIMotherboard761Controller::SetLedColor
         set_data_color(ptr, candidate_index + 1, grn);
         set_data_color(ptr, candidate_index + 2, blu);
         ptr->dirty = true;
+        MarkPortPending(zone);
     }
 }
 
@@ -987,8 +1029,6 @@ void MSIMotherboard761Controller::SetDirectMode
 
     if(mode && !was_direct && setup_data && supported_zones)
     {
-        EnsureGen1Ready();
-
         for(std::size_t i = 0; i < supported_zones->size(); i++)
         {
             int idx = get_zone_setup_index((*supported_zones)[i]);

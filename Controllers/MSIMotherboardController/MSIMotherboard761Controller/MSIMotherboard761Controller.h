@@ -148,16 +148,19 @@ private:
     unsigned char*                                          setup_data;
     bool                                                    setup_dirty;
     bool                                                    direct_mode;
-    bool                                                    gen1_initialized;
+    bool                                                    gen1_initialized[4];
+    bool                                                    gen1_pending[4];
+    bool                                                    global_switch_checked;
     MSI_MODE                                                current_mode;
     int                                                     numof_pipe1_leds;
 
     bool            ReadSettings();
     bool            ReadFwVersion();
     void            ReadName();
-    void            EnsureGlobalSwitch();
-    void            DisableGen2OnPorts();
-    bool            EnsureGen1Ready();
+    bool            EnsureGlobalSwitch();
+    bool            DisableGen2OnPort(unsigned char port);
+    void            MarkPortPending(MSI_ZONE zone);
+    bool            EnsureGen1PortsReady();
     bool            HasZone(MSI_ZONE zone);
 
     ZoneData* GetZoneData
