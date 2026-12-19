@@ -67,6 +67,23 @@ const std::vector<AuraDeviceInfo>& AuraUSBController::GetAuraDevices() const
     return(device_info);
 }
 
+void AuraUSBController::ClearReadBuffer()
+{
+    unsigned char usb_buf[65];
+
+    /*-----------------------------------------------------*\
+    | Drain stale input reports so the next read returns    |
+    | the reply to the request we are about to send         |
+    \*-----------------------------------------------------*/
+    for(int i = 0; i < 64; i++)
+    {
+        if(hid_read_timeout(dev, usb_buf, sizeof(usb_buf), 10) <= 0)
+        {
+            break;
+        }
+    }
+}
+
 void AuraUSBController::GetConfigTable()
 {
     unsigned char usb_buf[65];
@@ -85,8 +102,9 @@ void AuraUSBController::GetConfigTable()
     /*-----------------------------------------------------*\
     | Send packet                                           |
     \*-----------------------------------------------------*/
+    ClearReadBuffer();
     hid_write(dev, usb_buf, 65);
-    hid_read(dev, usb_buf, 65);
+    hid_read_timeout(dev, usb_buf, 65, AURA_READ_TIMEOUT_MS);
 
     /*-----------------------------------------------------*\
     | Copy the firmware string if the reply ID is correct   |
@@ -133,8 +151,9 @@ void AuraUSBController::GetFirmwareVersion()
     /*-----------------------------------------------------*\
     | Send packet                                           |
     \*-----------------------------------------------------*/
+    ClearReadBuffer();
     hid_write(dev, usb_buf, 65);
-    hid_read(dev, usb_buf, 65);
+    hid_read_timeout(dev, usb_buf, 65, AURA_READ_TIMEOUT_MS);
 
     /*-----------------------------------------------------*\
     | Copy the firmware string if the reply ID is correct   |

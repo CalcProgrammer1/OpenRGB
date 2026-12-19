@@ -12,6 +12,8 @@
 #pragma once
 
 #include <string>
+#include <utility>
+#include <vector>
 #include <hidapi.h>
 #include "RGBController.h"
 #include "AsusAuraUSBController.h"
@@ -21,7 +23,19 @@ enum
     AURA_MAINBOARD_CONTROL_MODE_EFFECT            = 0x35,     /* Effect control mode                  */
     AURA_MAINBOARD_CONTROL_MODE_EFFECT_COLOR      = 0x36,     /* Effect color control mode            */
     AURA_MAINBOARD_CONTROL_MODE_COMMIT            = 0x3F,     /* Commit mode                          */
+    AURA_MAINBOARD_SELECT_CHANNEL_INFO            = 0x31,     /* Select effect channel to describe    */
+    AURA_MAINBOARD_REQUEST_CHANNEL_INFO           = 0xB1,     /* Request selected channel description */
 };
+
+#define AURA_MAINBOARD_MAX_EFFECT_CHANNELS  16
+
+/*---------------------------------------------------------*\
+| Effect channel type reported by the channel info request  |
+| (high nibble), low nibble is the ARGB header index        |
+\*---------------------------------------------------------*/
+#define AURA_CHANNEL_TYPE_MASK              0xF0
+#define AURA_CHANNEL_TYPE_FIXED             0x10
+#define AURA_CHANNEL_TYPE_ADDRESSABLE       0x20
 
 class AuraMainboardController : public AuraUSBController
 {
@@ -79,4 +93,8 @@ private:
         );
 
     void SetGen1();
+
+    bool ReadChannelInfo(std::vector<std::pair<unsigned char, unsigned char>>& channels);
+
+    std::vector<unsigned char> effect_channels;
 };

@@ -60,7 +60,8 @@ enum class AuraDeviceType
     ADDRESSABLE,
 };
 
-#define LEDS_PER_PACKET  0x14
+#define LEDS_PER_PACKET         0x14
+#define AURA_READ_TIMEOUT_MS    500
 
 struct AuraDeviceInfo
 {
@@ -109,6 +110,8 @@ protected:
     std::string                 location;
     std::string                 name;
     char                        version[16];
+
+    void ClearReadBuffer();
 
     void SendDirect
         (
