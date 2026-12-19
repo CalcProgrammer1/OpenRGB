@@ -38,6 +38,22 @@ DetectedControllers DetectGigabyteSuperIORGBControllers()
 
     if(manufacturer == "Gigabyte Technology Co., Ltd.")
     {
+        bool board_supported = false;
+
+        for(unsigned int i = 0; i < NUM_COMPATIBLE_DEVICES; i++)
+        {
+            if(board_dmi.find(std::string(compatible_devices[i].name)) != std::string::npos)
+            {
+                board_supported = true;
+                break;
+            }
+        }
+
+        if(!board_supported)
+        {
+            return(detected_controllers);
+        }
+
         for(int sioaddr_idx = 0; sioaddr_idx < 2; sioaddr_idx++)
         {
             int sioaddr = sio_addrs[sioaddr_idx];
@@ -50,16 +66,11 @@ DetectedControllers DetectGigabyteSuperIORGBControllers()
             {
                 case SIO_ITE8620_ID:
                 case SIO_ITE8688_ID:
-                    for(unsigned int i = 0; i < NUM_COMPATIBLE_DEVICES; i++)
                     {
-                        if(board_dmi.find(std::string(compatible_devices[i].name)) != std::string::npos)
-                        {
-                            GigabyteSuperIORGBController*     controller     = new GigabyteSuperIORGBController(sioaddr, "Gigabyte " + board_dmi);
-                            RGBController_GigabyteSuperIORGB* rgb_controller = new RGBController_GigabyteSuperIORGB(controller);
+                        GigabyteSuperIORGBController*     controller     = new GigabyteSuperIORGBController(sioaddr, "Gigabyte " + board_dmi);
+                        RGBController_GigabyteSuperIORGB* rgb_controller = new RGBController_GigabyteSuperIORGB(controller);
 
-                            detected_controllers.push_back(rgb_controller);
-                            break;
-                        }
+                        detected_controllers.push_back(rgb_controller);
                     }
                     break;
             }
