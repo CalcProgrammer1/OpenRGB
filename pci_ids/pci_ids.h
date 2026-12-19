@@ -333,6 +333,7 @@
 #define ASUS_ROG_STRIX_RTX_4070TI_12G_GAMING                    0x88A6
 #define ASUS_ROG_STRIX_RTX_4070TI_O12G_GAMING                   0x88E5
 #define ASUS_ROG_STRIX_RTX_4070TI_O12G_GAMING_2                 0x88A7
+#define ASUS_ROG_STRIX_RTX_4070TI_O12G_GAMING_3                 0x88E4
 #define ASUS_ROG_STRIX_RTX_4070TI_SUPER_16G_GAMING              0x896B
 #define ASUS_ROG_STRIX_RTX_4070TI_SUPER_O16G_GAMING             0x896D
 #define ASUS_TUF_RTX_4080_16G_GAMING                            0x88A2
