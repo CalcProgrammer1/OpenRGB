@@ -37,14 +37,57 @@ DetectedControllers DetectAcerHIDControllers(hid_device_info* info, const std::s
         | led                                               |
         \*-------------------------------------------------*/
         std::shared_ptr<AcerNitroHidKeyboardController> controller  = std::make_shared<AcerNitroHidKeyboardController>(dev, info->path);
-        RGBController_AcerNitroHidKeyboard* rgb_kb_controller       = new RGBController_AcerNitroHidKeyboard(controller);
-        RGBController_AcerNitroHidLed* rgb_led_controller           = new RGBController_AcerNitroHidLed(controller);
+        std::vector<AcerHidTargetInfo>                  targets     = controller->GetTargets();
 
-        detected_controllers.push_back(rgb_kb_controller);
-        detected_controllers.push_back(rgb_led_controller);
+        if(targets.empty())
+        {
+            detected_controllers.push_back(new RGBController_AcerNitroHidKeyboard(controller));
+            detected_controllers.push_back(new RGBController_AcerNitroHidLed(controller));
+        }
+        else
+        {
+            /*---------------------------------------------*\
+            | Register keyboards before single-zone LEDs to |
+            | not alter existing Nitro device indices.      |
+            \*---------------------------------------------*/
+            for(std::size_t idx = 0; idx < targets.size(); idx++)
+            {
+                const AcerHidTargetInfo& target = targets[idx];
+                if(target.num_zones > 1)
+                {
+                    RGBController_AcerNitroHidKeyboard* rgb_kb_controller = new RGBController_AcerNitroHidKeyboard(controller, target.device_id, target.num_zones, target.max_speed, target.mode_mask);
+                    if(rgb_kb_controller->GetModeCount() == 0)
+                    {
+                        delete rgb_kb_controller;
+                    }
+                    else
+                    {
+                        detected_controllers.push_back(rgb_kb_controller);
+                    }
+                }
+            }
+
+            for(std::size_t idx = 0; idx < targets.size(); idx++)
+            {
+                const AcerHidTargetInfo& target = targets[idx];
+                if(target.num_zones == 1)
+                {
+                    RGBController_AcerNitroHidLed* rgb_led_controller = new RGBController_AcerNitroHidLed(controller, target.device_id, target.max_speed, target.mode_mask);
+                    if(rgb_led_controller->GetModeCount() == 0)
+                    {
+                        delete rgb_led_controller;
+                    }
+                    else
+                    {
+                        detected_controllers.push_back(rgb_led_controller);
+                    }
+                }
+            }
+        }
     }
 
     return(detected_controllers);
 }
 
 REGISTER_HID_DETECTOR_PU("AcerNitroHidKeyboardController", DetectAcerHIDControllers, ACER_ENEC_VID, ACER_ENEC_PID, ACER_ENEC_USAGE_PAGE, ACER_ENEC_USAGE);
+REGISTER_CUSTOM_UDEV_RULE(acer_enek5130_i2c, "AcerNitroHidKeyboardController", "SUBSYSTEM==\"hidraw\", SUBSYSTEMS==\"hid\", KERNELS==\"0018:0CF2:5130.*\", TAG+=\"uaccess\", TAG+=\"AcerNitroHidKeyboardController\"");

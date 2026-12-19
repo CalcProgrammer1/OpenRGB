@@ -17,7 +17,11 @@
 class RGBController_AcerNitroHidKeyboard : public RGBController
 {
 public:
-    RGBController_AcerNitroHidKeyboard(std::shared_ptr<AcerNitroHidKeyboardController> controller);
+    RGBController_AcerNitroHidKeyboard(std::shared_ptr<AcerNitroHidKeyboardController> controller,
+                                       unsigned char device_id = 0x21,
+                                       unsigned char num_zones = ACER_HID_NUM_ZONES,
+                                       unsigned char max_speed = 9,
+                                       unsigned int mode_mask = 0x07FB);
     ~RGBController_AcerNitroHidKeyboard();
 
     void SetupZones();
@@ -29,5 +33,6 @@ public:
 
 private:
     std::shared_ptr<AcerNitroHidKeyboardController> controller;
-    unsigned int device_id;
+    unsigned char device_id;
+    unsigned char num_zones;
 };
