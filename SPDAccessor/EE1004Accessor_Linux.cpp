@@ -17,6 +17,7 @@ const char *EE1004Accessor::SPD_EE1004_PATH = "/sys/bus/i2c/drivers/ee1004/%u-%0
 EE1004Accessor::EE1004Accessor(i2c_smbus_interface *bus, uint8_t spd_addr)
   : DDR4Accessor(bus, spd_addr), valid(false)
 {
+    memset(dump, 0, sizeof(dump));
 }
 
 EE1004Accessor::~EE1004Accessor()
@@ -46,6 +47,11 @@ uint8_t EE1004Accessor::at(uint16_t addr)
     if(!valid)
     {
         readEEPROM();
+
+        if(!valid)
+        {
+            return 0xFF;
+        }
     }
     // Prevent indexing out of bounds
     if(addr >= sizeof(dump))
@@ -66,6 +72,7 @@ void EE1004Accessor::readEEPROM()
     if(eeprom_file)
     {
         eeprom_file.read((char*)dump, sizeof(dump));
+        valid = eeprom_file.gcount() == sizeof(dump);
         eeprom_file.close();
     }
     delete[] filename;
