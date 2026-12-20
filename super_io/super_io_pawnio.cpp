@@ -15,8 +15,35 @@
 #include "PawnIOLib.h"
 #include "super_io.h"
 
+#define GLOBAL_ISABUS_MUTEX_NAME "Global\\Access_ISABUS.HTP.Method"
+
 static HANDLE   pawnio_handle               = NULL;
+static HANDLE   global_isabus_access_handle = NULL;
 static bool     pawnio_superio_initialized  = false;
+
+static bool lock_isabus_mutex()
+{
+    if(global_isabus_access_handle == NULL)
+    {
+        global_isabus_access_handle = CreateMutexA(NULL, FALSE, GLOBAL_ISABUS_MUTEX_NAME);
+    }
+
+    if(global_isabus_access_handle == NULL)
+    {
+        return false;
+    }
+
+    DWORD wait_status = WaitForSingleObject(global_isabus_access_handle, 5000);
+    return (wait_status == WAIT_OBJECT_0 || wait_status == WAIT_ABANDONED);
+}
+
+static void unlock_isabus_mutex()
+{
+    if(global_isabus_access_handle != NULL)
+    {
+        ReleaseMutex(global_isabus_access_handle);
+    }
+}
 
 static int addr_to_pawnio(int addr)
 {
@@ -68,16 +95,25 @@ void superio_enter(int ioreg)
     ULONG64         in[in_size]     = {(ULONG64)in_reg};
     const SIZE_T    out_size        = 0;
 
+    if(!lock_isabus_mutex())
+    {
+        LOG_ERROR("[superio] Failed to acquire %s mutex", GLOBAL_ISABUS_MUTEX_NAME);
+        return;
+    }
+
     status = pawnio_execute(pawnio_handle, "ioctl_select_slot", in, in_size, nullptr, out_size, &return_size);
 
     if(status != S_OK)
     {
+        unlock_isabus_mutex();
         LOG_ERROR("[superio] LpcIO ioctl_select_slot failed with status %d", status);
         return;
     }
 
     superio_inb(ioreg, 0x87);
     superio_inb(ioreg, 0x87);
+
+    unlock_isabus_mutex();
 }
 
 
@@ -91,11 +127,24 @@ void superio_enter(int ioreg)
 
 void superio_outb([[maybe_unused]] int ioreg, int reg, int val)
 {
+    if(pawnio_handle == NULL)
+    {
+        return;
+    }
+
     const SIZE_T    in_size     = 2;
     ULONG64         in[in_size] = {(ULONG64)reg, (ULONG64)val};
     SIZE_T          return_size;
 
+    if(!lock_isabus_mutex())
+    {
+        LOG_ERROR("[superio] Failed to acquire %s mutex", GLOBAL_ISABUS_MUTEX_NAME);
+        return;
+    }
+
     HRESULT         status      = pawnio_execute(pawnio_handle, "ioctl_superio_outb", in, in_size, NULL, 0, &return_size);
+
+    unlock_isabus_mutex();
 
     if(status != S_OK)
     {
@@ -114,13 +163,26 @@ void superio_outb([[maybe_unused]] int ioreg, int reg, int val)
 
 int superio_inb([[maybe_unused]] int ioreg, int reg)
 {
+    if(pawnio_handle == NULL)
+    {
+        return -1;
+    }
+
     const SIZE_T    in_size     = 1;
     ULONG64         in[in_size] = {(ULONG64)reg};
     const SIZE_T    out_size    = 1;
     ULONG64         out[out_size];
     SIZE_T          return_size;
 
+    if(!lock_isabus_mutex())
+    {
+        LOG_ERROR("[superio] Failed to acquire %s mutex", GLOBAL_ISABUS_MUTEX_NAME);
+        return -1;
+    }
+
     HRESULT         status      = pawnio_execute(pawnio_handle, "ioctl_superio_inb", in, in_size, out, out_size, &return_size);
+
+    unlock_isabus_mutex();
 
     if(status != S_OK)
     {
