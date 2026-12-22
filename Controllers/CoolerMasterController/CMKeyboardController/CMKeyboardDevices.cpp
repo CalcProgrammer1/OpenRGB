@@ -261,8 +261,8 @@ const std::vector<unsigned int> ck351_keymap =
     58,   59,   60,   61,   62,   63,   64,   65,   66,   67,   68,   69,   0,    70,                     71,   72,   73,
 /*  LSFT  ISO\  Z     X     C     V     B     N     M     ,     .     /           RSFT        ARWU        NM1   NM2   NM3   NMER */
     74,   0,    76,   77,   78,   79,   80,   81,   82,   83,   84,   85,         86,         87,         88,   89,   90,   91,
-/*  LCTL  LWIN  LALT              SPC                     RALT  RFNC  RMNU  RCTL        ARWL  ARWD  ARWR  */
-    92,   93,   94,               95,                     96,   97,   98,   99,         100,  101,  102,       103,  0,
+/*  LCTL  LWIN  LALT              SPC                     RALT  RFNC  RMNU  RCTL        ARWL  ARWD  ARWR  NM0   NMPD */
+    92,   93,   94,               95,                     96,   97,   98,   99,         100,  101,  102,       103,  104,
 };
 
 const std::vector<unsigned int> ck552_keymap =
@@ -720,10 +720,9 @@ keyboard_keymap_overlay_values ck351_layout
     },
     {
         /*-------------------------------------------------------------*\
-        | Restore ISO key at LED 75; omit decimal absent from LED map.  |
+        | Restore the ISO key at LED 75.                                |
         \*-------------------------------------------------------------*/
         {   0,      4,      1,         75,         KEY_EN_ISO_BACK_SLASH, KEY_EN_UNUSED,  KEYBOARD_OPCODE_INSERT_SHIFT_RIGHT, },
-        {   0,      5,      19,        0,          KEY_EN_UNUSED,         KEY_EN_UNUSED,  KEYBOARD_OPCODE_SWAP_ONLY,            },
     },
 };
 
