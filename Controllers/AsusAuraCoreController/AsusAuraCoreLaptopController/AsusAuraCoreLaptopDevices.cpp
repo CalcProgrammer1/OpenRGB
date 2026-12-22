@@ -948,6 +948,25 @@ static const aura_core_laptop_device g733qr_device =
         }
 };
 
+/*-------------------------------------------------------------*\
+|  ASUS ROG Strix SCAR 17 X3D (G733PYV)                         |
+|                                                               |
+|  G733PYV uses the same Aura Core keyboard and lightbar        |
+|  layout as the G733PZ profile.                                |
+\*-------------------------------------------------------------*/
+static const aura_core_laptop_device g733pyv_device =
+{
+    "G733PYV",
+    {
+        &g713rw_keyboard_zone,
+        &g733qr_lightbar_zone,
+        nullptr,
+        nullptr,
+        nullptr,
+        nullptr
+    }
+};
+
 static const aura_core_laptop_device g733pz_device =
 {
     "G733PZ",
@@ -1052,6 +1071,7 @@ const aura_core_laptop_device* aura_core_laptop_device_list_data[] =
     &g614jz_device,
     &g614pm_device,
     &g713rw_device,
+    &g733pyv_device,
     &g733qr_device,
     &g733pz_device,
     &g814jv_device,
