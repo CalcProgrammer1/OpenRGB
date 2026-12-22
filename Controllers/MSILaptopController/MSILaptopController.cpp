@@ -17,6 +17,7 @@
 #define MSI_LAPTOP_ALC_PACKET_ID   0x06
 #define MSI_LAPTOP_PACKET_SIZE     525
 #define MSI_LAPTOP_PAYLOAD_OFFSET  5
+#define MSI_LAPTOP_LEDS_PER_PACKET 64
 
 MSILaptopController::MSILaptopController(hid_device* dev_handle, const char* path, std::string dev_name, msi_laptop_device device_type)
 {
@@ -114,34 +115,41 @@ void MSILaptopController::SetLEDs(std::vector<led> leds, std::vector<RGBColor> c
     }
     else
     {
-        unsigned char buf[MSI_LAPTOP_PACKET_SIZE];
-        memset(buf, 0x00, sizeof(buf));
+        /*-------------------------------------------------*\
+        | Send in chunks: the 1038:113a KLC firmware ignores|
+        | entries past roughly the 100th slot of a packet,  |
+        | and colors from successive packets accumulate.    |
+        \*-------------------------------------------------*/
+        std::size_t led_start = 0;
 
-        buf[0x00] = MSI_LAPTOP_REPORT_ID;
-        buf[0x01] = MSI_LAPTOP_COMMAND;
-        buf[0x03] = (type == MSI_LAPTOP_KLC) ? MSI_LAPTOP_KLC_PACKET_ID : MSI_LAPTOP_ALC_PACKET_ID;
-
-        // Fill unused LED IDs with 0xFF so they are ignored by the controller
-        for(int i = 0; i < (MSI_LAPTOP_PACKET_SIZE - MSI_LAPTOP_PAYLOAD_OFFSET) / 4; i++)
+        do
         {
-            buf[MSI_LAPTOP_PAYLOAD_OFFSET + (i * 4)] = 0xFF;
-        }
+            unsigned char buf[MSI_LAPTOP_PACKET_SIZE];
+            memset(buf, 0x00, sizeof(buf));
 
-        for(std::size_t led_idx = 0; led_idx < led_count; led_idx++)
-        {
-            std::size_t offset = MSI_LAPTOP_PAYLOAD_OFFSET + (led_idx * 4);
+            buf[0x00] = MSI_LAPTOP_REPORT_ID;
+            buf[0x01] = MSI_LAPTOP_COMMAND;
+            buf[0x03] = (type == MSI_LAPTOP_KLC) ? MSI_LAPTOP_KLC_PACKET_ID : MSI_LAPTOP_ALC_PACKET_ID;
 
-            if((offset + 3) >= sizeof(buf))
+            // Fill unused LED IDs with 0xFF so they are ignored by the controller
+            for(int i = 0; i < (MSI_LAPTOP_PACKET_SIZE - MSI_LAPTOP_PAYLOAD_OFFSET) / 4; i++)
             {
-                break;
+                buf[MSI_LAPTOP_PAYLOAD_OFFSET + (i * 4)] = 0xFF;
             }
 
-            buf[offset + 0] = leds[led_idx].value;
-            buf[offset + 1] = RGBGetRValue(colors[led_idx]);
-            buf[offset + 2] = RGBGetGValue(colors[led_idx]);
-            buf[offset + 3] = RGBGetBValue(colors[led_idx]);
-        }
+            for(std::size_t slot = 0; slot < MSI_LAPTOP_LEDS_PER_PACKET && (led_start + slot) < led_count; slot++)
+            {
+                std::size_t led_idx = led_start + slot;
+                std::size_t offset  = MSI_LAPTOP_PAYLOAD_OFFSET + (slot * 4);
 
-        hid_send_feature_report(dev, buf, sizeof(buf));
+                buf[offset + 0] = leds[led_idx].value;
+                buf[offset + 1] = RGBGetRValue(colors[led_idx]);
+                buf[offset + 2] = RGBGetGValue(colors[led_idx]);
+                buf[offset + 3] = RGBGetBValue(colors[led_idx]);
+            }
+
+            hid_send_feature_report(dev, buf, sizeof(buf));
+            led_start += MSI_LAPTOP_LEDS_PER_PACKET;
+        } while(led_start < led_count);
     }
 }
