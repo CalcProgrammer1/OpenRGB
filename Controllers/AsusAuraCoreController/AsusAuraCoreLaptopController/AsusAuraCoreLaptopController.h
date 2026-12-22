@@ -112,6 +112,7 @@ public:
     AsusAuraCoreLaptopController(hid_device* dev_handle, const char* path);
     ~AsusAuraCoreLaptopController();
 
+    bool                            IsSupported();
     const aura_core_laptop_device*  GetDeviceData();
     std::string                     GetDeviceDescription();
     std::string                     GetSerial();
@@ -123,6 +124,7 @@ public:
     void                            SendInitDirectMode();
 private:
     hid_device*                     dev;
+    bool                            supported;
     uint16_t                        device_index;
     std::string                     location;
 

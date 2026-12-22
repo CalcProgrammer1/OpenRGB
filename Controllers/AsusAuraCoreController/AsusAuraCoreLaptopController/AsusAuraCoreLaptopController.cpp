@@ -35,6 +35,8 @@ AsusAuraCoreLaptopController::AsusAuraCoreLaptopController(hid_device* dev_handl
 {
     dev                     = dev_handle;
     location                = path;
+    supported               = false;
+    device_index            = 0;
 
     /*---------------------------------------------------------*\
     | The motherboard name will uniquely ID the laptop to       |
@@ -42,7 +44,6 @@ AsusAuraCoreLaptopController::AsusAuraCoreLaptopController(hid_device* dev_handl
     \*---------------------------------------------------------*/
     DMIInfo dmi_info;
     std::string dmi_name    = dmi_info.getMainboard();
-    bool not_found          = true;
 
     for(uint16_t i = 0; i < AURA_CORE_LAPTOP_DEVICE_COUNT; i++)
     {
@@ -51,13 +52,13 @@ AsusAuraCoreLaptopController::AsusAuraCoreLaptopController(hid_device* dev_handl
             /*---------------------------------------------------------*\
             | Set device ID                                             |
             \*---------------------------------------------------------*/
-            not_found       = false;
+            supported       = true;
             device_index    = i;
             break;
         }
     }
 
-    if(not_found)
+    if(!supported)
     {
         LOG_ERROR("[%s] device capabilities not found. Please creata a new device request.",
                   dmi_name.c_str());
@@ -74,6 +75,11 @@ AsusAuraCoreLaptopController::AsusAuraCoreLaptopController(hid_device* dev_handl
 AsusAuraCoreLaptopController::~AsusAuraCoreLaptopController()
 {
     hid_close(dev);
+}
+
+bool AsusAuraCoreLaptopController::IsSupported()
+{
+    return supported;
 }
 
 const aura_core_laptop_device* AsusAuraCoreLaptopController::GetDeviceData()

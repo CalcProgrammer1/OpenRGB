@@ -25,10 +25,18 @@ DetectedControllers DetectAsusAuraCoreLaptopControllers(hid_device_info* info, c
 
     if(dev)
     {
-        AsusAuraCoreLaptopController*     controller        = new AsusAuraCoreLaptopController(dev, info->path);
-        RGBController_AsusAuraCoreLaptop* rgb_controller    = new RGBController_AsusAuraCoreLaptop(controller);
+        AsusAuraCoreLaptopController* controller                = new AsusAuraCoreLaptopController(dev, info->path);
 
-        detected_controllers.push_back(rgb_controller);
+        if(controller->IsSupported())
+        {
+            RGBController_AsusAuraCoreLaptop* rgb_controller    = new RGBController_AsusAuraCoreLaptop(controller);
+
+            detected_controllers.push_back(rgb_controller);
+        }
+        else
+        {
+            delete controller;
+        }
     }
 
     return(detected_controllers);
