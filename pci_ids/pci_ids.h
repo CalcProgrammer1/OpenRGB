@@ -473,6 +473,7 @@
 #define COLORFUL_IGAME_RTX_5060_ULTRAW_OC                       0x1500
 #define COLORFUL_IGAME_RTX_5060_ULTRAW_OC_2                     0x1501
 #define COLORFUL_IGAME_RTX_5060_ULTRAW_DUO_OC                   0x1531
+#define COLORFUL_IGAME_RTX_5060TI_ULTRAW_OC                     0x1500
 #define COLORFUL_IGAME_RTX_5060TI_ULTRAW_DUO_OC_2               0x1530
 #define COLORFUL_IGAME_RTX_5060TI_ULTRAW_DUO_OC                 0x1531
 #define COLORFUL_IGAME_RTX_5070_ULTRAW_OCV                      0x1500
