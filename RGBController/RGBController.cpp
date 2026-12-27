@@ -112,9 +112,7 @@ RGBController::~RGBController()
     {
         LOG_ERROR("[RGBController] %s: Device thread still active in base class destructor, ensure Shutdown() was called from inherited destructor", name.c_str());
 
-        DeviceThreadRunning = false;
-        DeviceCallThread->join();
-        delete DeviceCallThread;
+        StopDeviceThread();
     }
 
     /*-----------------------------------------------------*\
@@ -1977,9 +1975,7 @@ void RGBController::Shutdown()
     /*-----------------------------------------------------*\
     | Stop device thread                                    |
     \*-----------------------------------------------------*/
-    DeviceThreadRunning = false;
-    DeviceCallThread->join();
-    delete DeviceCallThread;
+    StopDeviceThread();
 
     /*-----------------------------------------------------*\
     | Lock the access mutex                                 |
@@ -2023,9 +2019,29 @@ void RGBController::WaitForDeviceUpdate()
     }
 }
 
+void RGBController::QueueDeviceCall(std::atomic<bool>& call_flag)
+{
+    DeviceCallMutex.lock();
+    call_flag = true;
+    DeviceCallMutex.unlock();
+
+    DeviceCallWake.notify_one();
+}
+
+void RGBController::StopDeviceThread()
+{
+    DeviceCallMutex.lock();
+    DeviceThreadRunning = false;
+    DeviceCallMutex.unlock();
+
+    DeviceCallWake.notify_one();
+    DeviceCallThread->join();
+    delete DeviceCallThread;
+}
+
 void RGBController::UpdateLEDs()
 {
-    CallFlag_UpdateLEDs = true;
+    QueueDeviceCall(CallFlag_UpdateLEDs);
 
     SignalUpdate(RGBCONTROLLER_UPDATE_REASON_UPDATELEDS);
 }
@@ -2054,7 +2070,7 @@ void RGBController::UpdateSingleLED(int led)
 
 void RGBController::UpdateMode()
 {
-    CallFlag_UpdateMode = true;
+    QueueDeviceCall(CallFlag_UpdateMode);
 
     SignalUpdate(RGBCONTROLLER_UPDATE_REASON_UPDATEMODE);
 }
@@ -2083,27 +2099,41 @@ void RGBController::SaveMode()
 
 void RGBController::DeviceCallThreadFunction()
 {
-    while(DeviceThreadRunning.load() == true)
+    while(true)
     {
-        /*-------------------------------------------------*\
-        | Snapshot both flags at the same time to prevent   |
-        | scenario where an UpdateMode->UpdateLEDs sequence |
-        | is inadvertently executed out of order, which can |
-        | lead to the LED color being dropped.              |
-        \*-------------------------------------------------*/
-        bool update_mode = CallFlag_UpdateMode.load();
-        bool update_leds = CallFlag_UpdateLEDs.load();
+        bool update_mode;
+        bool update_leds;
 
-        /*-------------------------------------------------*\
-        | Mark the device thread busy before starting the   |
-        | queued updates so that WaitForDeviceUpdate()      |
-        | cannot return while a write is in progress.       |
-        \*-------------------------------------------------*/
-        if(update_mode || update_leds)
         {
-            DeviceCallMutex.lock();
+            std::unique_lock<std::mutex> lock(DeviceCallMutex);
+
+            DeviceCallWake.wait(lock, [this]
+            {
+                return(!DeviceThreadRunning.load() || CallFlag_UpdateMode.load() || CallFlag_UpdateLEDs.load());
+            });
+
+            if(!DeviceThreadRunning.load())
+            {
+                break;
+            }
+
+            /*---------------------------------------------*\
+            | Snapshot both flags at the same time to       |
+            | prevent scenario where an UpdateMode->        |
+            | UpdateLEDs sequence is inadvertently executed |
+            | out of order, which can lead to the LED color |
+            | being dropped.                                |
+            \*---------------------------------------------*/
+            update_mode = CallFlag_UpdateMode.load();
+            update_leds = CallFlag_UpdateLEDs.load();
+
+            /*---------------------------------------------*\
+            | Mark the device thread busy before starting   |
+            | the queued updates so that                    |
+            | WaitForDeviceUpdate() cannot return while a   |
+            | write is in progress.                         |
+            \*---------------------------------------------*/
             DeviceCallActive = true;
-            DeviceCallMutex.unlock();
         }
 
         if(update_mode == true)
@@ -2148,23 +2178,16 @@ void RGBController::DeviceCallThreadFunction()
                 AccessMutex.unlock_shared();
             }
         }
-        else
-        {
-           std::this_thread::sleep_for(1ms);
-        }
 
         /*-------------------------------------------------*\
         | Mark the device thread idle once the queued       |
         | updates are written and wake any waiter           |
         \*-------------------------------------------------*/
-        if(update_mode || update_leds)
-        {
-            DeviceCallMutex.lock();
-            DeviceCallActive = false;
-            DeviceCallMutex.unlock();
+        DeviceCallMutex.lock();
+        DeviceCallActive = false;
+        DeviceCallMutex.unlock();
 
-            DeviceCallDone.notify_all();
-        }
+        DeviceCallDone.notify_all();
     }
 }
 

@@ -336,6 +336,17 @@ private:
     bool                    DeviceCallActive;
 
     /*-----------------------------------------------------*\
+    | Wakes the device thread when a call flag is set or    |
+    | the thread is stopped. Both are set while holding     |
+    | DeviceCallMutex so a wakeup cannot be lost between    |
+    | the thread checking them and going to sleep.          |
+    \*-----------------------------------------------------*/
+    std::condition_variable DeviceCallWake;
+
+    void                    QueueDeviceCall(std::atomic<bool>& call_flag);
+    void                    StopDeviceThread();
+
+    /*-----------------------------------------------------*\
     | Update callback variables                             |
     \*-----------------------------------------------------*/
     std::mutex                          UpdateMutex;
