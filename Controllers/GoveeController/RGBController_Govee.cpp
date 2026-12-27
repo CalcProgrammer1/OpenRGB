@@ -60,6 +60,7 @@ static const GoveeDeviceEntry govee_device_info[] =
     { "H612F",   { 12,  GOVEE_ZONE_LINEAR,     0,  0,  true } },    // Govee Strip Light S (3m)
     { "H6159",   { 1,   GOVEE_ZONE_LINEAR,     0,  0,  true } },    // Govee RGB Strip Light (single-color zone)
     { "H619A",   { 20,  GOVEE_ZONE_LINEAR,     0,  0,  true } },    // Govee RGBIC Led Strip Lights
+    { "H61E5",   { 27,  GOVEE_ZONE_LINEAR,     0,  0,  true } },    // Govee RGBIC Strip Light (cuttable)
     { "H70B1",   { 20,  GOVEE_ZONE_LINEAR,     0,  0,  true } },    // Govee LED Curtain Lights
     { "H607C",   { 174, GOVEE_ZONE_LINEAR,     0,  0,  true } },    // Govee Floor Lamp 2
     { "H6069",   { 20,  GOVEE_ZONE_LINEAR,     0,  0,  true } },    // Govee Mini Panel Lights (20-panel kit)
