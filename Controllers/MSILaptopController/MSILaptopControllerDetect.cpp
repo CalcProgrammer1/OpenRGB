@@ -26,6 +26,9 @@
 #define MSI_LAPTOP_KLC_MATRIX_WIDTH   23
 #define MSI_LAPTOP_ALC_LIGHTBAR_LEDS  3
 
+/*---------------------------------------------------------*\
+| Codes are HID usages from the Keyboard Page (0x07).       |
+\*---------------------------------------------------------*/
 static const msi_laptop_led msi_raider_a18_klc_leds[] =
 {
     { KEY_EN_A,                 0x04 },
@@ -140,6 +143,22 @@ static unsigned int msi_raider_a18_klc_matrix_map[MSI_LAPTOP_KLC_MATRIX_HEIGHT][
     { 49,  0, 18,  3,  5,  6,  7,  9, 10, 11, 43, 44, 96, NA, NA, NA, NA, NA, 81, 82, 83, NA, NA },
     { 91, 25, 23,  2, 21,  1, 13, 12, 46, 47, 48,100, NA, NA, NA, NA, 71, NA, 78, 79, 80, 77, NA },
     { 90, 93, 92, NA, NA, NA, 38, NA, NA, NA,101, 94, 95, NA, 69, 70, 68, NA, 87, NA, 88, NA, NA },
+};
+
+/*---------------------------------------------------------*\
+| Alpha 17 C7V: 17" US layout.                              |
+\*---------------------------------------------------------*/
+#define MSI_ALPHA_17_KLC_MATRIX_HEIGHT 6
+#define MSI_ALPHA_17_KLC_MATRIX_WIDTH  20
+
+static unsigned int msi_alpha_17_klc_matrix_map[MSI_ALPHA_17_KLC_MATRIX_HEIGHT][MSI_ALPHA_17_KLC_MATRIX_WIDTH] =
+{
+    { 36, 50, 51, 52, 53, 54, 55, 56, 57, 58, 59, 60, 61, 63, 64, 66, 62, 65, 67, 89 },
+    { 45, NA, 26, 27, 28, 29, 30, 31, 32, 33, 34, 35, 39, 40, 97, NA, 72, 73, 74, 75 },
+    { 37, NA, 16, 22,  4, 17, 19, 24, 20,  8, 14, 15, 41, 42, 98, NA, 84, 85, 86, 76 },
+    { 49, NA,  0, 18,  3,  5,  6,  7,  9, 10, 11, 43, 44, NA, 96, NA, 81, 82, 83, NA },
+    { 91, NA, 25, 23,  2, 21,  1, 13, 12, 46, 47, 48, NA,100, NA, 71, 78, 79, 80, 77 },
+    { 90, NA, 93, 92, NA, NA, 38, NA, NA,101, 99, 95, 94, NA, 69, 70, 68, 87, 88, NA },
 };
 
 /*---------------------------------------------------------*\
@@ -396,6 +415,38 @@ static const MSILaptopModel msi_laptop_models[] =
         msi_ge68hx_alc_leds,
         MSI_LAPTOP_ARRAY_SIZE(msi_ge68hx_alc_leds),
         52,
+    },
+    {
+        "Micro-Star International Co., Ltd.",
+        "Alpha 17 C7VF",
+
+        /* Keyboard layout */
+        msi_raider_a18_klc_leds,
+        MSI_LAPTOP_ARRAY_SIZE(msi_raider_a18_klc_leds),
+        MSI_ALPHA_17_KLC_MATRIX_HEIGHT,
+        MSI_ALPHA_17_KLC_MATRIX_WIDTH,
+        (const unsigned int*)msi_alpha_17_klc_matrix_map,
+
+        /* No lightbar */
+        nullptr,
+        0,
+        0,
+    },
+    {
+        "Micro-Star International Co., Ltd.",
+        "Alpha 17 C7VG",
+
+        /* Keyboard layout */
+        msi_raider_a18_klc_leds,
+        MSI_LAPTOP_ARRAY_SIZE(msi_raider_a18_klc_leds),
+        MSI_ALPHA_17_KLC_MATRIX_HEIGHT,
+        MSI_ALPHA_17_KLC_MATRIX_WIDTH,
+        (const unsigned int*)msi_alpha_17_klc_matrix_map,
+
+        /* No lightbar */
+        nullptr,
+        0,
+        0,
     },
     {
         "Micro-Star International Co., Ltd.",
