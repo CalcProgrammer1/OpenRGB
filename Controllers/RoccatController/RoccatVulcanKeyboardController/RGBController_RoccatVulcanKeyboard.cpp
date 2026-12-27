@@ -136,6 +136,7 @@ void RGBController_RoccatVulcanKeyboard::SetupZones()
             keyboard_ptr = &RoccatVulcanIIMiniLayouts;
             break;
         case ROCCAT_MAGMA_PID:
+        case TURTLE_BEACH_MAGMA_PID:
         case ROCCAT_MAGMA_MINI_PID:
             keyboard_ptr = &RoccatMagmaLayouts;
             break;

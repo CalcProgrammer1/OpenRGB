@@ -78,6 +78,7 @@ device_info RoccatVulcanKeyboardController::InitDeviceInfo()
     {
         case ROCCAT_PYRO_PID:
         case ROCCAT_MAGMA_PID:
+        case TURTLE_BEACH_MAGMA_PID:
         case ROCCAT_MAGMA_MINI_PID:
         case ROCCAT_VULCAN_PRO_PID:
         case ROCCAT_VULCAN_TKL_PRO_PID:
@@ -114,7 +115,7 @@ device_info RoccatVulcanKeyboardController::InitDeviceInfo()
     snprintf(version, 5, "%d.%02d", dev_info.version_major, dev_info.version_minor);
     dev_info.version = version;
 
-    if(device_pid == ROCCAT_MAGMA_PID || device_pid == ROCCAT_MAGMA_MINI_PID)
+    if(device_pid == ROCCAT_MAGMA_PID || device_pid == ROCCAT_MAGMA_MINI_PID || device_pid == TURTLE_BEACH_MAGMA_PID)
     {
         /*---------------------------------------------------------*\
         | This device doesn't need a layout,                        |
@@ -171,6 +172,7 @@ void RoccatVulcanKeyboardController::EnableDirect(bool on_off_switch)
     {
         case ROCCAT_PYRO_PID:
         case ROCCAT_MAGMA_PID:
+        case TURTLE_BEACH_MAGMA_PID:
         case ROCCAT_MAGMA_MINI_PID:
         case ROCCAT_VULCAN_PRO_PID:
         case ROCCAT_VULCAN_TKL_PRO_PID:
@@ -203,6 +205,7 @@ void RoccatVulcanKeyboardController::SendColors(std::vector<led_color> colors)
     switch(device_pid)
     {
     case ROCCAT_MAGMA_PID:
+    case TURTLE_BEACH_MAGMA_PID:
     case ROCCAT_MAGMA_MINI_PID:
         packet_length = 64;
         column_length = 5;
@@ -414,6 +417,7 @@ void RoccatVulcanKeyboardController::SendMode(unsigned int mode, unsigned int sp
             column_length = 1;
             break;
         case ROCCAT_MAGMA_PID:
+        case TURTLE_BEACH_MAGMA_PID:
         case ROCCAT_MAGMA_MINI_PID:
             protocol_version = 2;
             packet_length = 26;
@@ -616,6 +620,7 @@ void RoccatVulcanKeyboardController::WaitUntilReady()
     {
         case ROCCAT_PYRO_PID:
         case ROCCAT_MAGMA_PID:
+        case TURTLE_BEACH_MAGMA_PID:
         case ROCCAT_MAGMA_MINI_PID:
         case ROCCAT_VULCAN_PRO_PID:
         case ROCCAT_VULCAN_TKL_PRO_PID:
