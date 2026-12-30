@@ -123,7 +123,8 @@ static const std::string board_names[] =
     "MSI PRO B860-P WIFI (MS-7E41)",
     "MSI MAG X870E TOMAHAWK MAX WIFI (MS-7E59)",
     "MSI MAG B550 TOMAHAWK WIFI (MS-7C91)",
-    "MSI MAG B850 TOMAHAWK MAX WIFI II (MS-7E62)"
+    "MSI MAG B850 TOMAHAWK MAX WIFI II (MS-7E62)",
+    "MSI PRO Z890-A WIFI (MS-7E32)"
 };
 
 static const mystic_light_761_config board_configs[] =
@@ -173,6 +174,7 @@ static const mystic_light_761_config board_configs[] =
     { &(board_names[42]), 0,  0,  0, 1, &zone_set1,  MSIMotherboard761Controller::DIRECT_MODE_ZONE_BASED },     // MSI MAG X870E TOMAHAWK MAX WIFI (MS-7E59)
     { &(board_names[43]), 0,  0,  0, 1, &zone_set1, MSIMotherboard761Controller::DIRECT_MODE_ZONE_BASED },     // MSI MAG B550 TOMAHAWK WIFI (MS-7C91)
     { &(board_names[44]), 0,  0,  0, 1, &zone_set1,  MSIMotherboard761Controller::DIRECT_MODE_ZONE_BASED },     // MSI MAG B850 TOMAHAWK MAX WIFI II (MS-7E62)
+    { &(board_names[45]), 0,  0,  0, 1, &zone_set1,  MSIMotherboard761Controller::DIRECT_MODE_ZONE_BASED },     // MSI PRO Z890-A WIFI (MS-7E32)
 };
 
 enum MSI_ZONE setup_map [] =
