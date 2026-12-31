@@ -317,6 +317,20 @@ void NZXTHue2Controller::UpdateDeviceList()
                 num_leds_in_device = 24;
                 break;
 
+            case 0x33: //Control Hub Lite fan (8 LEDs)
+                if(pid == NZXT_CONTROL_HUB_LITE_PID)
+                {
+                    num_leds_in_device = 8;
+                }
+                break;
+
+            case 0x3E: //Control Hub Lite fans (3x8)
+                if(pid == NZXT_CONTROL_HUB_LITE_PID)
+                {
+                    num_leds_in_device = 24;
+                }
+                break;
+
             default:
                 break;
             }

@@ -410,7 +410,10 @@ void RGBController_NZXTHue2::SetupZones()
 
         for(unsigned int dev_idx = 0; dev_idx < 6; dev_idx++)
         {
-            if(controller->channel_dev_ids[zone_idx][dev_idx] == 0x2A)
+            unsigned char device_id = controller->channel_dev_ids[zone_idx][dev_idx];
+
+            if((device_id == 0x2A) ||
+                (device_id == 0x3E))
             {
                 for(unsigned int fan_idx = 0; fan_idx < 3; fan_idx++)
                 {
@@ -430,7 +433,7 @@ void RGBController_NZXTHue2::SetupZones()
             }
 
             std::string device_name = "";
-            switch(controller->channel_dev_ids[zone_idx][dev_idx])
+            switch(device_id)
             {
             case 0x01: //Hue 1 strip
                 device_name = "Hue 1 strip";
@@ -522,6 +525,10 @@ void RGBController_NZXTHue2::SetupZones()
 
             case 0x1F: //F420 RGB
                 device_name = "F420 Core fan case version";
+                break;
+
+            case 0x33: //Control Hub Lite fan (8 LEDs)
+                device_name = "RGB fan (8 LEDs)";
                 break;
 
             default:

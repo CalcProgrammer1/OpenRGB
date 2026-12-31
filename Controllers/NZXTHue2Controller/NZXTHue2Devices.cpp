@@ -84,6 +84,27 @@ static const nzxt_hue2_zone kraken_2024_plus_fans_zone =
     true
 };
 
+static const nzxt_hue2_zone control_hub_lite_bottom_zone =
+{
+    "Bottom fans",
+    "Bottom fan LED ",
+    true
+};
+
+static const nzxt_hue2_zone control_hub_lite_front_zone =
+{
+    "Front fans",
+    "Front fan LED ",
+    true
+};
+
+static const nzxt_hue2_zone control_hub_lite_rear_zone =
+{
+    "Rear fan",
+    "Rear fan LED ",
+    true
+};
+
 /*---------------------------------------------------------*\
 | DEVICES                                                   |
 \*---------------------------------------------------------*/
@@ -268,6 +289,23 @@ static const nzxt_hue2_device nzxt_kraken_2024_plus_device =
         &kraken_2024_plus_fans_zone,
         NULL,
         NULL,
+        NULL,
+        NULL,
+        NULL
+    }
+};
+
+static const nzxt_hue2_device nzxt_control_hub_lite_device =
+{
+    NZXT_CONTROL_HUB_LITE_PID,
+    3,
+    0,
+    NZXT_HUE_2_PACKET_SIZE_512,
+    NZXT_HUE_2_PROTOCOL_2024_PLUS,
+    {
+        &control_hub_lite_bottom_zone,
+        &control_hub_lite_front_zone,
+        &control_hub_lite_rear_zone,
         NULL,
         NULL,
         NULL
@@ -477,6 +515,7 @@ static const nzxt_hue2_device* device_list[] =
     &nzxt_kraken_x3_series_rgb_device,
     &nzxt_kraken_2024_elite_series_rgb_device,
     &nzxt_kraken_2024_plus_device,
+    &nzxt_control_hub_lite_device,
     &nzxt_rgb_fan_controller_device,
     &nzxt_rgb_fan_controller2_device,
     &nzxt_rgb_fan_controller3_device,
