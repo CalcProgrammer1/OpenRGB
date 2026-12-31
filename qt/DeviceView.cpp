@@ -1189,6 +1189,7 @@ void DeviceView::InitDeviceView()
         {
             total_height                   += controller->GetZoneMatrixMapHeight(zone_idx);
             zone_pos[zone_idx].matrix_w     = controller->GetZoneMatrixMapWidth(zone_idx);
+            segment_count                  += controller->GetZoneSegmentCount(zone_idx);
         }
         /*-------------------------------------------------*\
         | For all other zones, compute the height including |
@@ -1350,6 +1351,15 @@ void DeviceView::InitDeviceView()
             }
 
             current_y += controller->GetZoneMatrixMapHeight(zone_idx);
+            for(unsigned int segment_idx = 0; segment_idx < controller->GetZoneSegmentCount(zone_idx); segment_idx++)
+            {
+                segment_pos[segment_count].matrix_x = zone_pos[zone_idx].matrix_x;
+                segment_pos[segment_count].matrix_y = current_y + SIZE_TEXT;
+                segment_pos[segment_count].matrix_w = zone_pos[zone_idx].matrix_w;
+                segment_pos[segment_count].matrix_h = SIZE_TEXT - PAD_TEXT;
+                current_y                          += PAD_SEGMENT;
+                segment_count++;
+            }
         }
         else if(controller->GetZoneSegmentCount(zone_idx) > 0)
         {
