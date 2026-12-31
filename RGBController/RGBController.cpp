@@ -2417,7 +2417,7 @@ void RGBController::SetupColors()
 
 void RGBController::UpdateLEDsInternal()
 {
-    CallFlag_UpdateLEDs = true;
+     QueueDeviceCall(CallFlag_UpdateLEDs);
 }
 
 /*---------------------------------------------------------*\
